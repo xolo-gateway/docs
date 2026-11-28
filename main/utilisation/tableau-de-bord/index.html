@@ -751,6 +751,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Tableau des requêtes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#details-dune-requete" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Détails d'une requête
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2623,6 +2640,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Tableau des requêtes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#details-dune-requete" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Détails d'une requête
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2810,8 +2844,36 @@
 <td><strong>Coût</strong></td>
 <td>Coût de la requête</td>
 </tr>
+<tr>
+<td><strong>Latence</strong></td>
+<td>Délai avant le premier token d'une réponse streamée, durée de l'appel au fournisseur sinon</td>
+</tr>
+<tr>
+<td><strong>Statut</strong></td>
+<td>Raison de fin donnée par le modèle (<code>stop</code>, <code>length</code>, <code>tool_calls</code>…), ou ce qui a interrompu la requête</td>
+</tr>
 </tbody>
 </table>
+<p>Les requêtes en échec chez le fournisseur (erreur HTTP, délai dépassé) figurent
+aussi dans la liste, à leur date, avec l'erreur à la place du statut. Elles ne
+sont ni facturées ni décomptées des budgets, et Xolo ne les conserve que pendant
+la durée de rétention des traces (30 jours par défaut).</p>
+<h3 id="details-dune-requete">Détails d'une requête<a class="headerlink" href="#details-dune-requete" title="Permanent link">&para;</a></h3>
+<p>Le bouton en bout de ligne ouvre le panneau de détails de la requête :</p>
+<ul>
+<li><strong>Latence fournisseur</strong>, <strong>débit</strong> (tokens par seconde d'une réponse
+  streamée), <strong>coût</strong> et <strong>tokens</strong>, dont ceux lus dans le cache du fournisseur ;</li>
+<li>une <strong>vue d'ensemble</strong> : modèle demandé et modèle utilisé, raison de fin,
+  streaming, session, identifiant ;</li>
+<li>une <strong>chronologie</strong> : le routage dans Xolo, l'attente du fournisseur, puis la
+  génération.</li>
+</ul>
+<p>Sur vos propres modèles virtuels, la chronologie détaille chaque nœud du
+pipeline. Le pipeline d'un modèle ou d'un middleware de l'organisation y tient
+en une seule étape, et les clés d'API du fournisseur n'y apparaissent pas.</p>
+<p>Sur le tableau de bord de l'organisation, les lecteurs de l'usage voient la
+chronologie complète : chaque nœud, chaque tentative sur une clé du fournisseur
+et son statut HTTP.</p>
 <h2 id="changer-dorganisation">Changer d'organisation<a class="headerlink" href="#changer-dorganisation" title="Permanent link">&para;</a></h2>
 <p>Si vous appartenez à plusieurs organisations, utilisez le menu déroulant dans l'en-tête pour passer de l'une à l'autre.</p>
 <h2 id="tableau-de-bord-de-lorganisation">Tableau de bord de l'organisation<a class="headerlink" href="#tableau-de-bord-de-lorganisation" title="Permanent link">&para;</a></h2>
