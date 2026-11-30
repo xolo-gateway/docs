@@ -1011,6 +1011,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#etat-et-indicateurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        État et indicateurs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#creer-un-fournisseur" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2839,6 +2850,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#etat-et-indicateurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        État et indicateurs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#creer-un-fournisseur" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3400,6 +3422,51 @@
 <blockquote>
 <p><strong>Note</strong> : Vous devez disposer de la permission <code>providers:write</code> pour créer ou modifier des fournisseurs.</p>
 </blockquote>
+<h2 id="etat-et-indicateurs">État et indicateurs<a class="headerlink" href="#etat-et-indicateurs" title="Permanent link">&para;</a></h2>
+<p>Chaque fournisseur actif affiche son <strong>état</strong>, jugé sur les appels que Xolo lui a
+faits ces 15 dernières minutes (aucune sonde n'est envoyée) :</p>
+<table>
+<thead>
+<tr>
+<th>État</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Opérationnel</strong></td>
+<td>moins de 5 % d'appels en échec</td>
+</tr>
+<tr>
+<td><strong>Dégradé</strong></td>
+<td>à partir de 5 % d'appels en échec</td>
+</tr>
+<tr>
+<td><strong>En panne</strong></td>
+<td>à partir de 50 % d'appels en échec</td>
+</tr>
+<tr>
+<td><strong>Pas de trafic récent</strong></td>
+<td>trop peu d'appels pour en juger (moins de 5)</td>
+</tr>
+</tbody>
+</table>
+<p>Survolez l'état pour voir le nombre d'appels et d'échecs pris en compte. Un échec
+est un appel que le fournisseur a fait échouer avant de répondre : erreur HTTP,
+délai dépassé, flux interrompu, erreur réseau. Les requêtes refusées par un
+pipeline n'ont atteint aucun fournisseur et ne comptent pas.</p>
+<p>La ligne de chaque fournisseur indique aussi, sur les 30 derniers jours :</p>
+<ul>
+<li>le <strong>coût</strong>, dans la devise de l'organisation, requêtes couvertes par un
+  abonnement comprises à leur valeur équivalente ;</li>
+<li>la <strong>latence p95</strong> : 95 % des appels ont reçu leur première réponse (ou leur
+  réponse complète, hors streaming) en moins de ce délai ;</li>
+<li>le <strong>taux d'erreur</strong> : la part des appels que le fournisseur a fait échouer.</li>
+</ul>
+<p>L'en-tête de l'interface résume l'état de tous les fournisseurs actifs de
+l'organisation (le plus dégradé l'emporte) pour qui peut consulter les
+fournisseurs ; il mène à cette page. Les seuils se règlent par les variables
+<code>XOLO_PROVIDER_HEALTH_*</code> (voir <a href="../../exploitation/configuration/#sante-des-fournisseurs">Configuration</a>).</p>
 <h2 id="creer-un-fournisseur">Créer un fournisseur<a class="headerlink" href="#creer-un-fournisseur" title="Permanent link">&para;</a></h2>
 <ol>
 <li>
