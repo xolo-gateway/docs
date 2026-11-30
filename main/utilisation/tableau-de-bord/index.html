@@ -801,6 +801,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Tableau de bord de l&#x27;organisation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Performance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2701,6 +2718,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Tableau de bord de l&#x27;organisation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Performance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2928,6 +2962,24 @@ fournisseur et ne sont ni facturées ni décomptées des budgets.</p>
 <p>En tant qu'administrateur, vous accédez aussi au tableau de bord de l'organisation :</p>
 <p>URL : <code>/orgs/{slug}/usage</code></p>
 <p>Il affiche les mêmes informations pour l'ensemble de l'organisation.</p>
+<h3 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h3>
+<p>Sous les graphiques de coût, la section <strong>Performance</strong> décrit les requêtes de
+la période et du filtre choisis (équipe, utilisateurs, applications) :</p>
+<ul>
+<li>la <strong>latence médiane</strong> et la <strong>latence p95</strong> : le délai jusqu'à la première
+  réponse du fournisseur (sa réponse complète, hors streaming) ; 95 % des
+  requêtes ont eu leur réponse en moins que la latence p95 ;</li>
+<li>le <strong>taux d'erreur</strong> : la part des appels que les fournisseurs ont fait
+  échouer (erreur HTTP, délai dépassé, flux interrompu, erreur réseau) ;</li>
+<li>les <strong>refus des pipelines</strong> : les requêtes arrêtées par un modèle virtuel ou
+  un middleware avant d'atteindre un fournisseur, comptées à part ;</li>
+<li>le <strong>débit en streaming</strong> : les tokens de sortie générés par seconde, sur les
+  réponses en streaming.</li>
+</ul>
+<p>Deux graphiques en montrent l'évolution jour par jour (mois par mois au-delà
+d'un trimestre), et deux tableaux les détaillent par modèle et par fournisseur,
+les plus sollicités en tête, pour repérer celui qui ralentit ou échoue.
+Un lecteur de l'usage d'une équipe n'y voit que les requêtes de son équipe.</p>
 
 
 
