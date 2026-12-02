@@ -7,11 +7,16 @@
     ]
   },
   {
-    "version": "0.102.1",
-    "title": "0.102.1",
+    "version": "0.103.0",
+    "title": "0.103.0",
     "aliases": [
       "latest"
     ]
+  },
+  {
+    "version": "0.102.1",
+    "title": "0.102.1",
+    "aliases": []
   },
   {
     "version": "0.102.0",
