@@ -2684,7 +2684,10 @@
 (real or virtual model of the org) and runs one non-streaming completion. The
 call is made outside of the request's hook chain: it is neither quota-checked
 nor recorded as usage, so point it at cheap models. A plugin gets the host
-client by implementing <code>pluginsdk.HostClientSetter</code>, with or without a UI.</p>
+client by implementing <code>pluginsdk.HostClientSetter</code>, with or without a UI.
+No HTTP request reaches the gateway on this path: the plugins of a virtual
+model it resolves get an empty <code>HeadersJson</code>, whatever headers the original
+request carried.</p>
 <div class="language-go highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nx">resp</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">host</span><span class="p">.</span><span class="nx">ChatCompletion</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">proto</span><span class="p">.</span><span class="nx">HostChatCompletionRequest</span><span class="p">{</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="nx">OrgId</span><span class="p">:</span><span class="w">        </span><span class="nx">in</span><span class="p">.</span><span class="nx">GetCtx</span><span class="p">().</span><span class="nx">GetOrgId</span><span class="p">(),</span>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nx">UserId</span><span class="p">:</span><span class="w">       </span><span class="nx">in</span><span class="p">.</span><span class="nx">GetCtx</span><span class="p">().</span><span class="nx">GetUserId</span><span class="p">(),</span>
@@ -3052,8 +3055,23 @@ otherwise, so always go through the <code>GetXxx()</code> accessors.</p>
 <td><code>string</code></td>
 <td>Per-user plugin configuration (optional)</td>
 </tr>
+<tr>
+<td><code>HeadersJson</code></td>
+<td><code>string</code></td>
+<td>Allowed request headers, a JSON object keyed by canonical name (see below)</td>
+</tr>
 </tbody>
 </table>
+<p><code>HeadersJson</code> lists the incoming request headers the instance lets plugins read
+(<code>XOLO_PLUGINS_HEADER_ALLOWLIST</code>), and those only: <code>Authorization</code>, <code>Cookie</code> and
+every header left out of the list never reach a plugin. It is empty when the list
+is, when the request carries none of the listed headers, and in the pipelines a
+plugin runs through <code>HostClient.ChatCompletion</code>, which no HTTP request reaches. The values of a
+repeated header are joined with <code>,</code>. Read it with <code>pluginsdk.RequestHeaders(ctx)</code>
+(a map keyed by canonical name) or <code>pluginsdk.RequestHeader(ctx, "x-xolo-project")</code>,
+which canonicalizes the name it is given.
+The values are what the client sent, unverified: use them to adapt the
+behaviour of a plugin (pick the memory of a project, say), never to grant access.</p>
 <h2 id="modelinfo">ModelInfo<a class="headerlink" href="#modelinfo" title="Permanent link">&para;</a></h2>
 <p>Available models are described by <code>ModelInfo</code>:</p>
 <table>

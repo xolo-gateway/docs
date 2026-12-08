@@ -2536,7 +2536,8 @@
 </tbody>
 </table>
 <h2 id="en-pratique">En pratique<a class="headerlink" href="#en-pratique" title="Permanent link">&para;</a></h2>
-<p>Le script reçoit <code>ctx.inputs</code> et <code>ctx.request</code>, renvoie <code>{ outputs: {...} }</code> et peut réécrire les messages en renvoyant aussi <code>messages</code>. Il sert de recours pour tout ce que les nœuds déclaratifs ne couvrent pas. Un script qu'un <code>compare</code> et un <code>select</code> pourraient remplacer mérite d'être remplacé.</p>
+<p>Le script reçoit <code>ctx.inputs</code>, <code>ctx.request</code> et <code>ctx.headers</code>, renvoie <code>{ outputs: {...} }</code> et peut réécrire les messages en renvoyant aussi <code>messages</code>. Il sert de recours pour tout ce que les nœuds déclaratifs ne couvrent pas. Un script qu'un <code>compare</code> et un <code>select</code> pourraient remplacer mérite d'être remplacé.</p>
+<p><code>ctx.headers</code> contient les en-têtes de la requête que l'instance autorise (<code>XOLO_PLUGINS_HEADER_ALLOWLIST</code>), sous leur nom canonique : <code>ctx.headers["X-Xolo-Project"]</code>. Un en-tête absent ou non autorisé vaut <code>undefined</code>. Sans liste d'autorisation, <code>ctx.headers</code> est vide.</p>
 
 
 
