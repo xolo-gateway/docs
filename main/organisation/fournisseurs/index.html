@@ -4064,6 +4064,8 @@ historique d'usage.</p>
 </tr>
 </tbody>
 </table>
+<p>Sans la capacité <strong>Raisonnement</strong>, Xolo retire des requêtes envoyées au modèle les instructions de raisonnement du client : <code>reasoning_effort</code>, <code>reasoning</code>, <code>thinking</code> et <code>enable_thinking</code>, au premier niveau de la requête, pour <code>/chat/completions</code> comme pour <code>/messages</code>, en streaming ou non. Un fournisseur peut en effet refuser une instruction que le modèle ne connaît pas, et un modèle virtuel peut router une même requête vers des modèles qui raisonnent et d'autres non. Les blocs de raisonnement de l'historique de la conversation, les autres paramètres et le <strong>corps additionnel</strong> du modèle sont transmis tels quels. Cochez donc cette capacité sur chaque modèle qui raisonne : sans elle, il répond sans raisonner, sans erreur. Les modèles importés depuis la liste du fournisseur sont créés sans aucune capacité. Au premier retrait, Xolo journalise un avertissement qui nomme le modèle et les champs retirés. Il le répète au plus une fois par heure et par clé API du fournisseur, ou après une modification du modèle. Les retraits suivants sont journalisés au niveau debug.</p>
+<p>Seuls ces quatre champs sont retirés. L'en-tête <code>anthropic-beta</code> d'une requête <code>/messages</code>, <code>interleaved-thinking-…</code> par exemple, et le champ <code>output_config.effort</code> sont transmis tels quels. <code>output_config.effort</code> règle aussi l'effort de la réponse elle-même, et pas seulement du raisonnement.</p>
 <h4 id="champs-de-tarification">Champs de tarification<a class="headerlink" href="#champs-de-tarification" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
