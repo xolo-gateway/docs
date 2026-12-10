@@ -3213,6 +3213,9 @@ behaviour of a plugin (pick the memory of a project, say), never to grant access
 aucune lecture ne cherche dans un autre périmètre. Les identifiants vides ou
 composés uniquement d'espaces sont refusés (<code>InvalidArgument</code>), sans normalisation.
 Une valeur secrète vide reste autorisée.</p>
+<p>Un plugin n'atteint que ses propres secrets, et seulement ceux des périmètres de
+l'appel qu'il sert : voir
+<a href="#protocole-version-4-appels-au-service-hote-lies-a-lappel-en-cours">Protocole version 4</a>.</p>
 <p>Pour la configuration d'un nœud, utiliser <code>RequestContext.SecretScopeId</code>, qui suit
 le propriétaire du graphe lors des appels imbriqués, et <code>RequestContext.NodeId</code>.
 <code>OrgId</code> reste le contexte de résolution des modèles, des quotas et des événements.
@@ -3243,8 +3246,77 @@ d'organisation ne révoque donc pas les autorisations OAuth personnelles.</p>
 <p>Les secrets historiquement écrasés ne sont pas récupérables par cette migration.
 Les autorisations OAuth qui avaient été enregistrées sous un périmètre
 d'organisation doivent être renouvelées depuis le profil : aucun repli de lecture
-ne les récupère. Les plugins installés restent des composants de confiance ; ce
-correctif ne constitue pas une autorisation des RPC face à un binaire malveillant.</p>
+ne les récupère.</p>
+<h2 id="protocole-version-4-appels-au-service-hote-lies-a-lappel-en-cours">Protocole version 4 : appels au service hôte liés à l'appel en cours<a class="headerlink" href="#protocole-version-4-appels-au-service-hote-lies-a-lappel-en-cours" title="Permanent link">&para;</a></h2>
+<p>Le service hôte ne répond à un plugin que pour l'appel qu'il sert, et dans les
+périmètres de cet appel. Un appel hors de ces limites est refusé
+(<code>PermissionDenied</code>) et journalisé côté serveur.</p>
+<p><strong>Le plugin appelant.</strong> Chaque plugin joint le service hôte par sa propre
+connexion, liée au nom qu'il a déclaré dans <code>Describe</code>. Un appel à <code>GetSecret</code>,
+<code>SetSecret</code>, <code>DeleteSecret</code>, <code>GetConfig</code> ou <code>SaveConfig</code> dont le <code>plugin_name</code>
+n'est pas ce nom est refusé. <code>EmitEvent</code> n'est pas refusé pour autant : la source
+de l'événement et le préfixe de son type sont forcés au nom du plugin appelant.
+Passer à ces méthodes le nom déclaré dans <code>Describe</code>, le même que celui donné à
+<code>pluginsdk.ServeWithUI</code>.</p>
+<p><strong>L'appel servi.</strong> Chaque appel du serveur au plugin (<code>PreRequest</code>,
+<code>PostResponse</code>, <code>ResolveModel</code>, <code>ListModels</code>, <code>ListTools</code>, <code>CallTool</code>,
+<code>InspectToolResult</code>) et chaque requête relayée vers son interface transporte une
+capacité, que le SDK renvoie au serveur à chaque appel au service hôte. Elle
+désigne les périmètres que le plugin peut atteindre :</p>
+<table>
+<thead>
+<tr>
+<th>Appel servi</th>
+<th>Secrets (<code>scope_id</code>)</th>
+<th>Configuration (<code>GetConfig</code>, <code>SaveConfig</code>)</th>
+<th>Organisation (<code>ListModels</code>, <code>ChatCompletion</code>, <code>EmitEvent</code>)</th>
+<th>Utilisateur (<code>ChatCompletion</code>, <code>EmitEvent</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Appel de pipeline</td>
+<td><code>SecretScopeId</code> et <code>~:&lt;UserId&gt;</code></td>
+<td>aucune</td>
+<td><code>OrgId</code></td>
+<td><code>UserId</code></td>
+</tr>
+<tr>
+<td>Interface d'organisation</td>
+<td>l'organisation et <code>~:&lt;userID&gt;</code></td>
+<td>l'organisation</td>
+<td>l'organisation</td>
+<td>l'utilisateur connecté</td>
+</tr>
+<tr>
+<td>Interface personnelle</td>
+<td><code>~:&lt;userID&gt;</code></td>
+<td><code>~:&lt;userID&gt;</code></td>
+<td>aucune</td>
+<td>l'utilisateur connecté</td>
+</tr>
+</tbody>
+</table>
+<p>Un <code>user_id</code> vide passé à <code>ChatCompletion</code> ou <code>EmitEvent</code> prend l'utilisateur de
+l'appel, et un <code>org_id</code> vide passé à <code>EmitEvent</code> prend son organisation : un plugin
+ne peut pas effacer l'attribution de ce qu'il dépense ou signale. Un événement
+n'est global à la plateforme que si l'appel servi n'a pas d'organisation
+(interface personnelle).
+Un appel au service hôte sans capacité valide est refusé : un plugin ne peut plus
+interroger le serveur hors de tout appel, au démarrage par exemple.</p>
+<p><strong>Garder le contexte de l'appel.</strong> Le SDK renvoie la capacité tant que le plugin
+appelle le service hôte avec le contexte qu'il a reçu, ou un contexte qui en
+dérive. Un travail qui survit à l'appel, comme un événement émis dans une
+goroutine, doit conserver les valeurs de ce contexte avec
+<code>context.WithoutCancel(ctx)</code>, jamais <code>context.Background()</code>. La capacité reste
+valide 30 secondes après la fin de l'appel, le temps que ce travail se termine.</p>
+<p>Les plugins restent des composants de confiance : ces contrôles empêchent un
+plugin d'atteindre les données d'un autre plugin ou d'un autre périmètre, pas de
+mal se comporter dans ceux qui lui sont confiés.</p>
+<p>Reconstruire et livrer ensemble le serveur et tous les plugins, y compris les
+plugins tiers : les binaires du protocole 3 sont refusés au démarrage. Un plugin
+qui appelle le service hôte avec <code>context.Background()</code> doit être corrigé avant
+d'être reconstruit, faute de quoi ses appels sont refusés.</p>
 <h2 id="protocole-version-3-corps-de-requete-transmis-une-seule-fois">Protocole version 3 : corps de requête transmis une seule fois<a class="headerlink" href="#protocole-version-3-corps-de-requete-transmis-une-seule-fois" title="Permanent link">&para;</a></h2>
 <p>Jusqu'au protocole 2, un appel <code>PreRequest</code> transportait la conversation jusqu'à
 trois fois : dans le corps de la requête (<code>Model</code>), dans <code>MessagesJson</code> et dans
@@ -3296,38 +3368,39 @@ injected into the HTTP UI request context, retrievable with
 <code>pluginsdk.HostClientFromContext(ctx)</code>.</p>
 </blockquote>
 <h3 id="emitting-an-event">Emitting an event<a class="headerlink" href="#emitting-an-event" title="Permanent link">&para;</a></h3>
-<div class="language-go highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">Plugin</span><span class="p">)</span><span class="w"> </span><span class="nx">emitEvent</span><span class="p">(</span><span class="nx">evt</span><span class="w"> </span><span class="nx">pluginsdk</span><span class="p">.</span><span class="nx">Event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<div class="language-go highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">Plugin</span><span class="p">)</span><span class="w"> </span><span class="nx">emitEvent</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">evt</span><span class="w"> </span><span class="nx">pluginsdk</span><span class="p">.</span><span class="nx">Event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span><span class="nx">hc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">getHostClient</span><span class="p">()</span>
 </span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">hc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="c1">// host not connected (e.g. running standalone in tests)</span>
 </span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">    </span><span class="p">}</span>
 </span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">    </span><span class="c1">// Emit off the request path: a synchronous gRPC round-trip must never slow</span>
-</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">    </span><span class="c1">// down request processing.</span>
-</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">    </span><span class="k">go</span><span class="w"> </span><span class="kd">func</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-17-9"><a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="w">        </span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">cancel</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">WithTimeout</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">Background</span><span class="p">(),</span><span class="w"> </span><span class="mi">5</span><span class="o">*</span><span class="nx">time</span><span class="p">.</span><span class="nx">Second</span><span class="p">)</span>
-</span><span id="__span-17-10"><a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="w">        </span><span class="k">defer</span><span class="w"> </span><span class="nx">cancel</span><span class="p">()</span>
-</span><span id="__span-17-11"><a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">hc</span><span class="p">.</span><span class="nx">EmitEvent</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">evt</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-17-12"><a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="w">            </span><span class="nx">slog</span><span class="p">.</span><span class="nx">Warn</span><span class="p">(</span><span class="s">&quot;could not emit event&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">slog</span><span class="p">.</span><span class="nx">Any</span><span class="p">(</span><span class="s">&quot;error&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">))</span>
-</span><span id="__span-17-13"><a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="w">        </span><span class="p">}</span>
-</span><span id="__span-17-14"><a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a><span class="w">    </span><span class="p">}()</span>
-</span><span id="__span-17-15"><a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a><span class="p">}</span>
-</span><span id="__span-17-16"><a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>
-</span><span id="__span-17-17"><a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">Plugin</span><span class="p">)</span><span class="w"> </span><span class="nx">PreRequest</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">in</span><span class="w"> </span><span class="o">*</span><span class="nx">proto</span><span class="p">.</span><span class="nx">PreRequestInput</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="nx">proto</span><span class="p">.</span><span class="nx">PreRequestOutput</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-17-18"><a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a><span class="w">    </span><span class="c1">// …when something noteworthy happens:</span>
-</span><span id="__span-17-19"><a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a><span class="w">    </span><span class="nx">p</span><span class="p">.</span><span class="nx">emitEvent</span><span class="p">(</span><span class="nx">pluginsdk</span><span class="p">.</span><span class="nx">Event</span><span class="p">{</span>
-</span><span id="__span-17-20"><a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a><span class="w">        </span><span class="nx">PluginName</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;my-plugin&quot;</span><span class="p">,</span>
-</span><span id="__span-17-21"><a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a><span class="w">        </span><span class="nx">OrgID</span><span class="p">:</span><span class="w">      </span><span class="nx">in</span><span class="p">.</span><span class="nx">GetCtx</span><span class="p">().</span><span class="nx">GetOrgId</span><span class="p">(),</span><span class="w">  </span><span class="c1">// may be empty for platform-global events</span>
-</span><span id="__span-17-22"><a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a><span class="w">        </span><span class="nx">UserID</span><span class="p">:</span><span class="w">     </span><span class="nx">in</span><span class="p">.</span><span class="nx">GetCtx</span><span class="p">().</span><span class="nx">GetUserId</span><span class="p">(),</span><span class="w"> </span><span class="c1">// may be empty when not tied to a user</span>
-</span><span id="__span-17-23"><a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a><span class="w">        </span><span class="nx">Type</span><span class="p">:</span><span class="w">       </span><span class="s">&quot;something.happened&quot;</span><span class="p">,</span>
-</span><span id="__span-17-24"><a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a><span class="w">        </span><span class="nx">Severity</span><span class="p">:</span><span class="w">   </span><span class="s">&quot;warning&quot;</span><span class="p">,</span><span class="w">              </span><span class="c1">// &quot;info&quot; (default) | &quot;warning&quot; | &quot;error&quot;</span>
-</span><span id="__span-17-25"><a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a><span class="w">        </span><span class="nx">Message</span><span class="p">:</span><span class="w">    </span><span class="s">&quot;Human-readable summary&quot;</span><span class="p">,</span>
-</span><span id="__span-17-26"><a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a><span class="w">        </span><span class="nx">Attributes</span><span class="p">:</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">string</span><span class="p">{</span>
-</span><span id="__span-17-27"><a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a><span class="w">            </span><span class="s">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;3&quot;</span><span class="p">,</span>
-</span><span id="__span-17-28"><a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a><span class="w">            </span><span class="s">&quot;kind&quot;</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;example&quot;</span><span class="p">,</span>
-</span><span id="__span-17-29"><a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a><span class="w">        </span><span class="p">},</span>
-</span><span id="__span-17-30"><a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a><span class="w">    </span><span class="p">})</span>
-</span><span id="__span-17-31"><a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">proto</span><span class="p">.</span><span class="nx">PreRequestOutput</span><span class="p">{</span><span class="nx">Allowed</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span><span class="w"> </span><span class="kc">nil</span>
-</span><span id="__span-17-32"><a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a><span class="p">}</span>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">    </span><span class="c1">// down request processing. Keep the call&#39;s values: the host only answers</span>
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">    </span><span class="c1">// with the capability of the call being served (see protocol version 4).</span>
+</span><span id="__span-17-9"><a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="w">    </span><span class="k">go</span><span class="w"> </span><span class="kd">func</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-10"><a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="w">        </span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">cancel</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">WithTimeout</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">WithoutCancel</span><span class="p">(</span><span class="nx">ctx</span><span class="p">),</span><span class="w"> </span><span class="mi">5</span><span class="o">*</span><span class="nx">time</span><span class="p">.</span><span class="nx">Second</span><span class="p">)</span>
+</span><span id="__span-17-11"><a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="w">        </span><span class="k">defer</span><span class="w"> </span><span class="nx">cancel</span><span class="p">()</span>
+</span><span id="__span-17-12"><a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">hc</span><span class="p">.</span><span class="nx">EmitEvent</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">evt</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-13"><a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="w">            </span><span class="nx">slog</span><span class="p">.</span><span class="nx">Warn</span><span class="p">(</span><span class="s">&quot;could not emit event&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">slog</span><span class="p">.</span><span class="nx">Any</span><span class="p">(</span><span class="s">&quot;error&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">))</span>
+</span><span id="__span-17-14"><a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a><span class="w">        </span><span class="p">}</span>
+</span><span id="__span-17-15"><a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a><span class="w">    </span><span class="p">}()</span>
+</span><span id="__span-17-16"><a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a><span class="p">}</span>
+</span><span id="__span-17-17"><a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>
+</span><span id="__span-17-18"><a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">p</span><span class="w"> </span><span class="o">*</span><span class="nx">Plugin</span><span class="p">)</span><span class="w"> </span><span class="nx">PreRequest</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">in</span><span class="w"> </span><span class="o">*</span><span class="nx">proto</span><span class="p">.</span><span class="nx">PreRequestInput</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="nx">proto</span><span class="p">.</span><span class="nx">PreRequestOutput</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-19"><a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a><span class="w">    </span><span class="c1">// …when something noteworthy happens:</span>
+</span><span id="__span-17-20"><a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a><span class="w">    </span><span class="nx">p</span><span class="p">.</span><span class="nx">emitEvent</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">pluginsdk</span><span class="p">.</span><span class="nx">Event</span><span class="p">{</span>
+</span><span id="__span-17-21"><a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a><span class="w">        </span><span class="nx">PluginName</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;my-plugin&quot;</span><span class="p">,</span>
+</span><span id="__span-17-22"><a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a><span class="w">        </span><span class="nx">OrgID</span><span class="p">:</span><span class="w">      </span><span class="nx">in</span><span class="p">.</span><span class="nx">GetCtx</span><span class="p">().</span><span class="nx">GetOrgId</span><span class="p">(),</span><span class="w">  </span><span class="c1">// the call&#39;s organization (empty takes it too)</span>
+</span><span id="__span-17-23"><a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a><span class="w">        </span><span class="nx">UserID</span><span class="p">:</span><span class="w">     </span><span class="nx">in</span><span class="p">.</span><span class="nx">GetCtx</span><span class="p">().</span><span class="nx">GetUserId</span><span class="p">(),</span><span class="w"> </span><span class="c1">// the call&#39;s user (empty takes it too)</span>
+</span><span id="__span-17-24"><a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a><span class="w">        </span><span class="nx">Type</span><span class="p">:</span><span class="w">       </span><span class="s">&quot;something.happened&quot;</span><span class="p">,</span>
+</span><span id="__span-17-25"><a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a><span class="w">        </span><span class="nx">Severity</span><span class="p">:</span><span class="w">   </span><span class="s">&quot;warning&quot;</span><span class="p">,</span><span class="w">              </span><span class="c1">// &quot;info&quot; (default) | &quot;warning&quot; | &quot;error&quot;</span>
+</span><span id="__span-17-26"><a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a><span class="w">        </span><span class="nx">Message</span><span class="p">:</span><span class="w">    </span><span class="s">&quot;Human-readable summary&quot;</span><span class="p">,</span>
+</span><span id="__span-17-27"><a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a><span class="w">        </span><span class="nx">Attributes</span><span class="p">:</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">string</span><span class="p">{</span>
+</span><span id="__span-17-28"><a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a><span class="w">            </span><span class="s">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;3&quot;</span><span class="p">,</span>
+</span><span id="__span-17-29"><a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a><span class="w">            </span><span class="s">&quot;kind&quot;</span><span class="p">:</span><span class="w">  </span><span class="s">&quot;example&quot;</span><span class="p">,</span>
+</span><span id="__span-17-30"><a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a><span class="w">        </span><span class="p">},</span>
+</span><span id="__span-17-31"><a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a><span class="w">    </span><span class="p">})</span>
+</span><span id="__span-17-32"><a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">proto</span><span class="p">.</span><span class="nx">PreRequestOutput</span><span class="p">{</span><span class="nx">Allowed</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span><span class="w"> </span><span class="kc">nil</span>
+</span><span id="__span-17-33"><a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a><span class="p">}</span>
 </span></code></pre></div>
 <h3 id="pluginsdkevent-fields"><code>pluginsdk.Event</code> fields<a class="headerlink" href="#pluginsdkevent-fields" title="Permanent link">&para;</a></h3>
 <table>
@@ -3344,11 +3417,11 @@ injected into the HTTP UI request context, retrievable with
 </tr>
 <tr>
 <td><code>OrgID</code></td>
-<td>Organisation the event belongs to; empty = platform-global event.</td>
+<td>Organisation the event belongs to; empty = the call's, platform-global outside any organisation.</td>
 </tr>
 <tr>
 <td><code>UserID</code></td>
-<td>User the event concerns; empty = not tied to a user.</td>
+<td>User the event concerns; empty = the call's user, if any.</td>
 </tr>
 <tr>
 <td><code>Type</code></td>
