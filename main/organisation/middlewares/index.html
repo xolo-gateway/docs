@@ -2878,6 +2878,7 @@
 </tr>
 </tbody>
 </table>
+<p>Supprimer un middleware le retire aussi des équipes auxquelles il était rattaché. Si les paramètres de l'une d'elles sont gérés par le système de pilotage, la suppression est refusée : retirez d'abord le middleware de cette équipe dans le système de pilotage.</p>
 <h2 id="ordre-dexecution">Ordre d'exécution<a class="headerlink" href="#ordre-dexecution" title="Permanent link">&para;</a></h2>
 <p>Xolo applique les middlewares par ordre de priorité croissant, de la plus petite valeur à la plus grande. Plusieurs traitements peuvent ainsi s'enchaîner.</p>
 <p>Un middleware rattaché à une ou plusieurs <a href=".././equipes/">équipes</a> ne s'applique qu'aux requêtes de ces équipes. Les middlewares de l'organisation, ceux qui ne sont rattachés à aucune équipe, s'appliquent toujours en premier. Ils portent les règles de conformité, qui ne doivent pas dépendre de l'équipe choisie par le membre. Les middlewares de l'équipe de la requête suivent, chacun dans son ordre de priorité.</p>
