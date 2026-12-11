@@ -1088,6 +1088,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#nuds-de-plugin-et-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nœuds de plugin et secrets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#voir-une-requete-sur-le-graphe" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2495,6 +2506,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#nuds-de-plugin-et-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nœuds de plugin et secrets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#voir-une-requete-sur-le-graphe" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2666,6 +2688,15 @@ ses organisations.</p>
 <p>Dans cet exemple, <code>acme/assistant-espagnol</code> s'appuie sur le modèle <code>acme/gpt-4o-mini</code> et répond uniquement en espagnol, grâce au plugin <code>system-prompt</code> configuré.</p>
 <p>Le modèle virtuel est exposé aux utilisateurs sous la forme <code>nom-de-l'organisation/nom_du_modele</code>, soit <code>acme/assistant-espagnol</code> dans cet exemple.</p>
 <p>Pour l'utilisateur final, ce modèle fonctionne comme n'importe quel autre modèle. Il ne voit pas les traitements du pipeline.</p>
+<h2 id="nuds-de-plugin-et-secrets">Nœuds de plugin et secrets<a class="headerlink" href="#nuds-de-plugin-et-secrets" title="Permanent link">&para;</a></h2>
+<p>Les secrets d'un nœud de plugin, comme une clé d'API ou un jeton, sont enregistrés pour l'organisation, le plugin et l'identifiant du nœud. Les modèles virtuels et les middlewares d'une organisation ne peuvent donc pas contenir deux nœuds du même plugin portant le même identifiant : ils partageraient les mêmes secrets, et retirer le nœud de l'un les effacerait pour l'autre. Les modèles virtuels personnels d'un membre suivent la même règle entre eux.</p>
+<ul>
+<li><strong>Importer un bundle</strong> depuis la page Modèles virtuels donne un nouvel identifiant à chaque nœud de plugin déjà utilisé par un autre pipeline de l'organisation. C'est le cas quand on importe deux fois le même bundle, ou qu'on importe un bundle exporté de la même organisation.</li>
+<li><strong>Importer</strong> dans l'éditeur donne un nouvel identifiant à chaque nœud de plugin que le pipeline en cours d'édition ne contient pas déjà. Un nœud du pipeline lui-même garde son identifiant et ses secrets.</li>
+<li>Un bundle ne contient aucun secret : après un import, saisissez de nouveau les secrets des nœuds de plugin.</li>
+<li>L'enregistrement d'un pipeline auquel on ajoute un nœud de plugin déjà utilisé ailleurs est refusé, avec le nom de ce nœud et celui du pipeline qui l'utilise. Supprimez le nœud et ajoutez-le de nouveau depuis la palette pour lui donner un identifiant propre.</li>
+<li>Deux pipelines qui partageaient déjà un nœud avant cette règle restent enregistrables, depuis l'interface comme par l'API de provisionnement. Attention : retirer ce nœud de l'un efface ses secrets pour les deux. Pour les séparer, ajoutez un nouveau nœud du même plugin à l'un des deux, saisissez ses secrets, puis retirez l'ancien nœud de ce pipeline et saisissez de nouveau les secrets de l'autre.</li>
+</ul>
 <h2 id="voir-une-requete-sur-le-graphe">Voir une requête sur le graphe<a class="headerlink" href="#voir-une-requete-sur-le-graphe" title="Permanent link">&para;</a></h2>
 <p>Depuis le panneau de détails d'une requête du tableau de bord de l'organisation, la section
 <strong>Pipelines</strong> ouvre le graphe du modèle virtuel en lecture seule, la requête superposée : durée de
