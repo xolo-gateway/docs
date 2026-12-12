@@ -3205,8 +3205,8 @@ par <code>plugin.&lt;nom&gt;.</code> (voir le tutoriel plugin, section <em>Emitt
 <tr>
 <td><code>plugin.pseudonymizer.sensitive-data.detected</code></td>
 <td><code>warning</code></td>
-<td>Le plugin <code>pseudonymizer</code> détecte/pseudonymise des données sensibles</td>
-<td><code>entities</code>, <code>types</code> (ex. <code>EMAIL:2,PER:1</code>), <code>removed_attachments</code>, <code>language</code></td>
+<td>Le plugin <code>pseudonymizer</code> détecte/pseudonymise des données sensibles, ou remplace un contenu renvoyé par un outil</td>
+<td><code>entities</code>, <code>types</code> (ex. <code>EMAIL:2,PER:1</code>), <code>removed_attachments</code>, <code>replaced_tool_payloads</code>, <code>replaced_tool_payload_types</code> (ex. <code>tool_result/image:1</code>), <code>truncated_tool_outputs</code> (rapporté quand l'événement est émis pour une autre raison : une coupe seule ne l'émet pas), <code>language</code></td>
 </tr>
 <tr>
 <td><code>plugin.pseudonymizer.sensitive-data.leak</code></td>
