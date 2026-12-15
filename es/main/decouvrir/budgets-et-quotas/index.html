@@ -503,6 +503,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Reparto entre niveles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reserva-de-las-asignaciones-de-equipo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reserva de las asignaciones de equipo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1506,6 +1523,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Reparto entre niveles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reserva-de-las-asignaciones-de-equipo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reserva de las asignaciones de equipo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1624,7 +1658,11 @@
 </tr>
 <tr>
 <td>Miembro</td>
-<td>Presupuesto individual de un miembro</td>
+<td>Presupuesto personal de un miembro en la organización, todas las solicitudes incluidas</td>
+</tr>
+<tr>
+<td>Miembro fuera de equipo</td>
+<td>Presupuesto de un miembro para las solicitudes que no dirige a ningún equipo</td>
 </tr>
 <tr>
 <td>Equipo</td>
@@ -1636,7 +1674,8 @@
 </tr>
 </tbody>
 </table>
-<p>Una solicitud atribuida a un equipo se comprueba contra cada nivel de su camino: el presupuesto de la organización, el del miembro, el del equipo y el del miembro en el equipo. Se rechaza en cuanto se alcanza uno de ellos. Una solicitud atribuida solo a la organización no lee los niveles de equipo.</p>
+<p>Una solicitud atribuida a un equipo se comprueba contra cada nivel de su camino: el presupuesto de la organización, el del miembro, el del equipo y el del miembro en el equipo. Se rechaza en cuanto se alcanza uno de ellos. Una solicitud atribuida solo a la organización no lee los niveles de equipo. Se comprueba contra el presupuesto fuera de equipo del miembro y, cuando la organización reserva las asignaciones de sus equipos, contra lo que estas dejan de su presupuesto (véase <a href="#reserva-de-las-asignaciones-de-equipo">Reserva de las asignaciones de equipo</a>).</p>
+<p>Los presupuestos de un miembro valen para una sola organización. Un miembro de varias organizaciones tiene un presupuesto distinto en cada una.</p>
 <p>Cada nivel puede definir un presupuesto <strong>diario</strong>, <strong>mensual</strong> y/o <strong>anual</strong>. Un campo vacío significa "ilimitado".</p>
 <h2 id="presupuesto-efectivo">Presupuesto efectivo<a class="headerlink" href="#presupuesto-efectivo" title="Permanent link">&para;</a></h2>
 <p>Para cada periodo, Xolo toma el <strong>mínimo</strong> de los presupuestos definidos:</p>
@@ -1655,6 +1694,7 @@
 <blockquote>
 <p>El reparto se recalcula automáticamente cada vez que cambia el número de miembros.</p>
 </blockquote>
+<p>Cuando la organización reserva las asignaciones de sus equipos, Xolo reparte el remanente, no el presupuesto completo. La parte de cada miembro limita entonces solo su gasto fuera de equipo, y solo se aplica a los miembros sin presupuesto fuera de equipo propio. Con 1000 €/mes, dos equipos a 400 € y 4 miembros, cada miembro puede gastar 50 €/mes fuera de los equipos.</p>
 <p>Un equipo tiene la misma opción, en su página: su asignación se divide entonces entre sus miembros sin presupuesto propio en el equipo.</p>
 <p>La división es entera y se redondea hacia abajo, a la millonésima de la unidad monetaria: repartido entre 3 miembros, un presupuesto de 1 € da 0,333333 € a cada uno. El resto no se puede gastar.</p>
 <p>Un equipo que reparte su asignación pero ya no tiene miembros no tiene nada que dividir: una solicitud que todavía se le atribuye, por ejemplo de una aplicación vinculada, queda limitada por la asignación completa.</p>
@@ -1669,8 +1709,8 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>Libre</strong> (por defecto)</td>
-<td>Ninguna restricción: solo se aplican los límites comprobados en cada solicitud.</td>
+<td><strong>Libre</strong></td>
+<td>Ninguna restricción: solo se aplican los límites comprobados en cada solicitud. Regla por defecto de un equipo.</td>
 </tr>
 <tr>
 <td><strong>Plafonnée</strong> (Limitada)</td>
@@ -1678,20 +1718,32 @@
 </tr>
 <tr>
 <td><strong>Partagée</strong> (Repartida)</td>
-<td>La suma de los presupuestos hijos no supera la del nivel superior, periodo por periodo: la asignación se reparte de verdad.</td>
+<td>La suma de los presupuestos hijos no supera la del nivel superior, periodo por periodo: la asignación se reparte de verdad. Regla propuesta para un nuevo presupuesto de organización.</td>
 </tr>
 </tbody>
 </table>
 <p>Por lo tanto, se rechaza reducir el presupuesto de un nivel superior si los presupuestos hijos ya guardados dejan de caber en él: primero hay que reducirlos.</p>
 <p>Un hijo sin presupuesto propio en un periodo no está limitado: sigue acotado por el nivel superior en cada solicitud.</p>
+<h3 id="reserva-de-las-asignaciones-de-equipo">Reserva de las asignaciones de equipo<a class="headerlink" href="#reserva-de-las-asignaciones-de-equipo" title="Permanent link">&para;</a></h3>
+<p>Las solicitudes sin equipo son habituales: el rol integrado <strong>Miembro</strong> da acceso a los modelos de la organización, y las aplicaciones no vinculadas a un equipo se imputan solo a la organización. Sin reserva, ese gasto consume el presupuesto que la organización prometió a sus equipos.</p>
+<p>Cuando el presupuesto de la organización usa el reparto <strong>Partagée</strong> (Repartida), las asignaciones de sus equipos quedan reservadas:</p>
+<ul>
+<li>al guardar, las asignaciones de los equipos, los presupuestos fuera de equipo de los miembros y los presupuestos de las aplicaciones sin equipo suman como máximo el presupuesto de la organización. El presupuesto personal de un miembro, que cubre también su gasto en los equipos, no ocupa parte: solo queda limitado por el presupuesto de la organización;</li>
+<li>en cada solicitud sin equipo, Xolo compara el gasto fuera de equipo de la organización con el remanente, es decir, el presupuesto de la organización menos las asignaciones de sus equipos. Una vez alcanzado el remanente, las solicitudes sin equipo reciben un <code>429</code>, y los equipos siguen gastando su asignación. Un miembro sin presupuesto fuera de equipo, en una organización que no reparte su presupuesto, no tiene otro límite fuera de equipo que ese remanente, común a todos.</li>
+</ul>
+<p><strong>Ejemplo</strong>: una organización con 1000 €/mes y dos equipos a 400 €. El remanente es de 200 €. Una vez gastados 200 € fuera de los equipos, los miembros deben pasar por un equipo, y cada equipo puede seguir gastando sus 400 €.</p>
+<p>Vincular una aplicación a un equipo, o desvincularla, mueve su presupuesto de un lado a otro de la suma, así que Xolo comprueba también ese cambio.</p>
+<p>Una configuración guardada antes de esta regla puede superarla. La página Presupuesto de la organización lo indica, y Xolo solo rechaza los guardados que agravan el exceso.</p>
+<p>La garantía es una asignación, no una reserva estricta. Xolo compara el gasto ya registrado: la solicitud que cruza un límite pasa, al igual que las solicitudes concurrentes mientras el contador sigue por debajo del límite, y la caché de totales admite hasta <code>XOLO_STORAGE_DATABASE_CACHE_QUOTA_TTL</code> de retraso entre réplicas.</p>
 <h2 id="consultar-su-propio-presupuesto">Consultar su propio presupuesto<a class="headerlink" href="#consultar-su-propio-presupuesto" title="Permanent link">&para;</a></h2>
 <p>Un usuario consulta su propio presupuesto en una organización con <code>GET /api/v1/quota?organization=&lt;orgID&gt;</code>. Esta ruta acepta las mismas autenticaciones que el proxy: token de usuario, ID token OIDC o sesión. Así, una aplicación puede mostrar a sus usuarios su consumo reenviando su ID token.</p>
-<p>La respuesta solo cubre el nivel del usuario, es decir, el presupuesto que se compara con su propio contador:</p>
+<p>La respuesta cubre el nivel del usuario, es decir, el presupuesto que se compara con su propio contador:</p>
 <ul>
 <li>su cuota personal si la tiene (<code>"source": "personal"</code>);</li>
-<li>si no, su parte del presupuesto de la organización, si esta lo reparte equitativamente (<code>"shared"</code>);</li>
+<li>si no, su parte del presupuesto de la organización, si esta lo reparte equitativamente sin reservar las asignaciones de sus equipos (<code>"shared"</code>);</li>
 <li>si no, ningún presupuesto (<code>"none"</code>).</li>
 </ul>
+<p>El campo <code>out_of_team</code> describe del mismo modo su presupuesto fuera de equipo, comparado solo con su gasto fuera de equipo: su presupuesto fuera de equipo si lo tiene (<code>"personal"</code>), si no su parte del remanente si la organización reserva las asignaciones de sus equipos y reparte su presupuesto (<code>"shared"</code>), si no ninguno (<code>"none"</code>).</p>
 <p>Los presupuestos de la organización, de los equipos y de los miembros de equipo tienen sus propios contadores y no se devuelven. Por lo tanto, pueden bloquear una solicitud antes que el presupuesto del usuario.</p>
 <p>Cuando el presupuesto de la organización es inferior al del usuario, las solicitudes se detienen en la cifra de la organización: <code>remaining</code> es entonces solo un límite superior, y el rechazo puede indicarse en el nivel del usuario (<code>User daily budget exceeded</code>, por ejemplo), ya que su contador se compara con el menor de los dos.</p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
@@ -1702,8 +1754,16 @@
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">&quot;daily&quot;</span><span class="p">:</span><span class="w">   </span><span class="p">{</span><span class="nt">&quot;budget&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1000000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;spent&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">120000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;remaining&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">880000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;resets_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-10-14T00:00:00+02:00&quot;</span><span class="p">},</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">&quot;monthly&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;budget&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;spent&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2400000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;remaining&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;resets_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-11-01T00:00:00+01:00&quot;</span><span class="p">},</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">&quot;yearly&quot;</span><span class="p">:</span><span class="w">  </span><span class="p">{</span><span class="nt">&quot;budget&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;spent&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">9800000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;remaining&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;resets_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2027-01-01T00:00:00+01:00&quot;</span><span class="p">}</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="p">}</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">&quot;out_of_team&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="nt">&quot;periods&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="nt">&quot;daily&quot;</span><span class="p">:</span><span class="w">   </span><span class="p">{</span><span class="nt">&quot;budget&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;spent&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">40000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;remaining&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;resets_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-10-14T00:00:00+02:00&quot;</span><span class="p">},</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="nt">&quot;monthly&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;budget&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;spent&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">900000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;remaining&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;resets_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-11-01T00:00:00+01:00&quot;</span><span class="p">},</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">&quot;yearly&quot;</span><span class="p">:</span><span class="w">  </span><span class="p">{</span><span class="nt">&quot;budget&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;spent&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3100000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;remaining&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;resets_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2027-01-01T00:00:00+01:00&quot;</span><span class="p">}</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Los importes están en millonésimas de la unidad monetaria. <code>budget</code> y <code>remaining</code> valen <code>null</code> cuando el periodo es ilimitado, y <code>remaining</code> nunca baja de cero. <code>spent</code> cuenta el gasto del usuario en la organización desde el inicio del periodo, sin el uso cubierto por una suscripción. Los periodos siguen la zona horaria del servidor.</p>
 <p>La organización se elige en este orden:</p>
