@@ -2596,9 +2596,16 @@
 </li>
 </ol>
 <p>Les montants sont exprimés dans la devise de l'organisation, qui se choisit dans les Paramètres.</p>
-<p>Le réglage <strong>Répartition entre les équipes</strong> contrôle les enveloppes des équipes au moment où elles sont enregistrées. Il prend trois valeurs : libre, plafonnée (l'enveloppe de chaque équipe est au plus égale au budget de l'organisation) ou partagée (la somme des enveloppes des équipes est au plus égale au budget de l'organisation). Xolo refuse un budget qui ne respecte pas la règle, avec un message qui indique la période en cause.</p>
+<p>Le réglage <strong>Répartition entre les équipes</strong> contrôle les enveloppes des équipes au moment où elles sont enregistrées. Il prend trois valeurs :</p>
+<ul>
+<li><strong>partagée</strong>, proposée pour un nouveau budget : les enveloppes des équipes, les budgets hors équipe des membres et ceux des applications rattachées à aucune équipe totalisent au plus le budget de l'organisation. Les requêtes sans équipe s'arrêtent au reliquat, ce que les enveloppes laissent du budget ;</li>
+<li><strong>plafonnée</strong> : l'enveloppe de chaque équipe est au plus égale au budget de l'organisation ;</li>
+<li><strong>libre</strong> : aucune contrainte.</li>
+</ul>
+<p>Xolo refuse un budget qui ne respecte pas la règle, avec un message qui indique la période en cause. Voir <a href="../../decouvrir/budgets-et-quotas/#reservation-des-enveloppes-dequipe">Réservation des enveloppes d'équipe</a> pour le détail.</p>
+<p>En répartition partagée, la page affiche la répartition du budget : la somme des enveloppes des équipes, celle des budgets hors équipe, le reliquat et la dépense hors équipe de la période. Une configuration enregistrée avant cette règle et qui la dépasse y est signalée. Xolo accepte encore les enregistrements qui ne l'aggravent pas.</p>
 <h2 id="hierarchie-des-budgets">Hiérarchie des budgets<a class="headerlink" href="#hierarchie-des-budgets" title="Permanent link">&para;</a></h2>
-<p>Les budgets fonctionnent à quatre niveaux :</p>
+<p>Les budgets fonctionnent à cinq niveaux :</p>
 <table>
 <thead>
 <tr>
@@ -2616,7 +2623,12 @@
 <tr>
 <td>Membre</td>
 <td><code>/orgs/{slug}/admin/members/{id}/quota</code></td>
-<td>Budget individuel d'un membre</td>
+<td>Budget personnel d'un membre dans l'organisation</td>
+</tr>
+<tr>
+<td>Membre hors équipe</td>
+<td><code>/orgs/{slug}/admin/members/{id}/quota/out-of-team</code></td>
+<td>Budget d'un membre pour ses requêtes sans équipe</td>
 </tr>
 <tr>
 <td>Équipe</td>
