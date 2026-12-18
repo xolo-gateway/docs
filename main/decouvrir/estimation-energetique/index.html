@@ -3153,7 +3153,7 @@
 <tr>
 <td><code>tokPerSecLow/High</code></td>
 <td>Configuration ou heuristique</td>
-<td>Débit de génération en tokens/s (optionnel)</td>
+<td>Débit de génération en tokens/s (optionnel) : <code>Low</code> est le débit max (scénario optimiste), <code>High</code> le débit min (scénario pessimiste). Saisis dans l'ordre inverse, ils sont remis dans l'ordre ; un débit saisi seul garde son scénario, et l'autre en est déduit (le pessimiste vaut la moitié de l'optimiste)</td>
 </tr>
 <tr>
 <td><code>cloudTier</code></td>
@@ -3164,7 +3164,8 @@
 </table>
 <h2 id="etape-1-estimation-du-debit-de-tokens-tokenss">Étape 1 — Estimation du débit de tokens (tokens/s)<a class="headerlink" href="#etape-1-estimation-du-debit-de-tokens-tokenss" title="Permanent link">&para;</a></h2>
 <p>Le débit de génération (tokens par seconde) détermine la durée de la requête, et donc l'énergie calculée par la méthode TDP (<em>Thermal Design Power</em>, la puissance nominale du matériel), décrite à l'étape 3.</p>
-<p>Si l'administrateur n'a pas fourni de valeur, Xolo utilise une <strong>heuristique empirique</strong> fondée sur la taille du modèle :</p>
+<p>Les débits saisis par l'administrateur (débit max pour le scénario optimiste, débit min pour le scénario pessimiste) sont utilisés tels quels, remis dans l'ordre s'ils ont été saisis à l'envers. Si un seul est renseigné, l'autre en est déduit avec le même rapport de 0,5 que ci-dessous : le débit min vaut la moitié du débit max, le débit max le double du débit min.</p>
+<p>Si les deux débits sont à 0, Xolo utilise une <strong>heuristique empirique</strong> fondée sur la taille du modèle :</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tps_base = 200 / (bParams ^ 0.4)
 </span></code></pre></div>
 <p>où <code>bParams</code> est le nombre de milliards de paramètres actifs.</p>
