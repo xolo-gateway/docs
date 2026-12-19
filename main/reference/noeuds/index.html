@@ -1591,6 +1591,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Les ports">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ce-que-transporte-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ce que transporte <code>request</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2440,6 +2457,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Les ports">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ce-que-transporte-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ce que transporte <code>request</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2637,6 +2671,18 @@
 </tbody>
 </table>
 <p>Un port d'entrée marqué requis doit être connecté, sinon le bandeau en bas de l'éditeur le signale et le pipeline ne s'enregistre pas. Un port d'entrée non requis peut rester libre. Le nœud applique alors sa valeur de configuration, ou ignore ce port.</p>
+<h3 id="ce-que-transporte-request">Ce que transporte <code>request</code><a class="headerlink" href="#ce-que-transporte-request" title="Permanent link">&para;</a></h3>
+<p>Un nœud lit la requête qui arrive par sa liaison <code>request</code>, et elle seule. L'ordre dans lequel les liaisons ont été tracées n'y change rien.</p>
+<ul>
+<li><code>generator</code> émet la requête d'origine. Tous les nœuds reliés directement à lui lisent cette même requête, même si un autre nœud la réécrit ailleurs dans le graphe.</li>
+<li>Un nœud qui réécrit les messages (<code>system-prompt</code>, <code>pseudonymizer</code>, un <code>script-processor</code> qui renvoie <code>messages</code>) émet la requête réécrite sur sa sortie <code>request</code>.</li>
+<li>Un nœud qui ne réécrit rien émet la requête qu'il a reçue.</li>
+<li>Le modèle reçoit la requête qui arrive sur son port <code>request</code>. Si c'est un modèle virtuel, son <code>generator</code> émet cette requête.</li>
+</ul>
+<p>Ainsi, un <code>prompt-guard</code> relié à <code>generator.request</code> analyse le texte d'origine. Relié à <code>pseudonymizer.request</code>, il analyse le texte pseudonymisé.</p>
+<p>Une entrée <code>request</code> ne reçoit qu'une seule liaison. Un nœud relié à la fois à <code>generator.request</code> et à <code>pseudonymizer.request</code> sur la même entrée lirait la requête de la liaison tracée en dernier : Xolo refuse la requête avec une erreur 500 qui nomme le nœud et son entrée. Gardez la liaison qui amène la requête voulue, en général celle du <code>pseudonymizer</code>.</p>
+<p>Un nœud qui réécrit les messages doit se trouver sur le chemin <code>request</code> qui mène au modèle. Sinon, le modèle recevrait le texte sans ses modifications, et en clair dans le cas du <code>pseudonymizer</code>. Xolo refuse alors la requête avec une erreur 500 qui nomme le nœud à relier.</p>
+<p>Un nœud qui renvoie les messages tels qu'il les a reçus ne réécrit rien : la requête passe. Un <code>pseudonymizer</code> mal relié laisse donc passer une requête sans donnée à masquer, et fait refuser la première qui en contient. Xolo le signale à chaque requête par un avertissement dans les journaux du serveur.</p>
 <p>Un nœud sans port d'entrée s'exécute au début. C'est le cas de <code>value</code>, <code>model_ref</code>, <code>sample</code> et <code>context</code>.</p>
 <p>Chaque nœud intégré accepte un libellé libre, dans le panneau de droite. Quand il est renseigné, la carte l'affiche à la place de son résumé calculé. « modèle selon complexité » sur un <code>select</code> ou « soirée ? » sur un <code>compare</code> disent ce que le nœud décide, là où « &gt; 0,6 » dit seulement comment il est réglé. Sur un <code>trace</code>, le libellé devient aussi le message de l'événement.</p>
 <h2 id="nuds-integres">Nœuds intégrés<a class="headerlink" href="#nuds-integres" title="Permanent link">&para;</a></h2>

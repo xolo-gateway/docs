@@ -2702,7 +2702,7 @@
 </blockquote>
 <p>Ils font partie du serveur. Ils n'exigent aucun binaire de plugin et se comportent de la même façon sur toutes les installations.</p>
 <h2 id="generator-et-sink">generator et sink<a class="headerlink" href="#generator-et-sink" title="Permanent link">&para;</a></h2>
-<p><code>generator</code> émet la requête entrante sur son port <code>request</code>. <code>sink</code> reçoit la réponse finale sur son port <code>response</code>. Tout pipeline commence par l'un et finit par l'autre. On ne peut pas les supprimer.</p>
+<p><code>generator</code> émet la requête entrante, telle que reçue, sur son port <code>request</code> (voir <a href=".././#ce-que-transporte-request">ce que transporte <code>request</code></a>). <code>sink</code> reçoit la réponse finale sur son port <code>response</code>. Tout pipeline commence par l'un et finit par l'autre. On ne peut pas les supprimer.</p>
 <h2 id="model">model<a class="headerlink" href="#model" title="Permanent link">&para;</a></h2>
 <p>Appelle un modèle réel ou virtuel. Le nom vient du port <code>model_name</code> s'il est connecté, sinon du champ <strong>Modèle appelé</strong>, qui propose la liste des modèles de l'organisation.</p>
 <p>Ports : <code>request</code> (requis), <code>model_name</code> en entrée, <code>response</code> en sortie.</p>

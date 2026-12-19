@@ -2602,6 +2602,7 @@
 </table>
 <blockquote>
 <p><strong>Note:</strong> <code>Model</code> does <strong>not</strong> contain just the model name — it contains the entire raw request body as JSON. Parse it to access fields such as <code>model</code>, <code>temperature</code>, <code>max_tokens</code>, etc. Downstream of a node that rewrites the body, such as the pseudonymizer, it holds the rewritten body, never the original one.</p>
+<p><strong>The <code>request</code> port carries the request.</strong> A node reads the request its <code>request</code> edge brings, whatever the order in which the edges were drawn. The host feeds the <code>request</code> output: the request that entered the node, with <code>ModifiedMessagesJson</code> in place of its messages when the plugin returned it. A plugin has nothing to emit on that port; one that emits a rewritten body there has its messages reach the model the same way. Only the messages do, along with a top-level <code>system</code> prompt the plugin added or changed: the other fields of the body are for the next nodes. The port must be named <code>request</code>: a body emitted on an output of that type with another name is ignored. When the plugin also returns <code>ModifiedMessagesJson</code>, those messages replace the ones of the body. Returning the messages as received is not a rewrite. A node that rewrites the messages without being on the request path of the model gets the request refused, with an error naming the node.</p>
 <p><strong>Read the messages and inputs through the SDK.</strong> The host sends the request body once per call: <code>MessagesJson</code> is left empty while the messages are those of the body, and an input port that only repeats the body or the messages is left out of <code>InputsJson</code>. Call <code>pluginsdk.PreRequestMessages(in)</code> for the messages and <code>pluginsdk.PreRequestInputs(in)</code> for the inputs; they restore what was left out. Reading the raw fields would see no messages and miss ports. Since protocol version 3.</p>
 </blockquote>
 <p><strong>Output (<code>PreRequestOutput</code>):</strong></p>
@@ -2632,7 +2633,7 @@
 <tr>
 <td><code>ModifiedMessagesJson</code></td>
 <td><code>string</code></td>
-<td>If non-empty, replaces the request messages before the proxy call</td>
+<td>If non-empty, replaces the messages of the request the node emits on its <code>request</code> output</td>
 </tr>
 <tr>
 <td><code>OutputsJson</code></td>
@@ -3533,19 +3534,20 @@ host. Fakes can implement <code>HostClient</code> (including a no-op <code>EmitE
 <p>The <code>script-processor</code> plugin executes a <a href="https://github.com/d5/tengo">Tengo</a> script. Its input and output ports are fully configurable — no code changes required, only config.</p>
 <p><strong>Script contract:</strong> the script must export a function <code>func(ctx)</code> that returns a map:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>export func(ctx) {
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>    // ctx.request — full LLM request body (parsed JSON map)
-</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>    // ctx.inputs  — connected input port values by name
-</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>    model := ctx.inputs[&quot;model_leger&quot;]
-</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>    if ctx.inputs[&quot;power_level&quot;] &gt; 0.75 {
-</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>        model = ctx.inputs[&quot;model_puissant&quot;]
-</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>    }
-</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
-</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>    return {
-</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>        outputs: { model_name: model },   // values for output ports
-</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>        messages: ctx.request[&quot;messages&quot;] // optional: replace messages
-</span><span id="__span-19-13"><a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>    }
-</span><span id="__span-19-14"><a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>}
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>    // ctx.request — full LLM request body (parsed JSON map); its messages start
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>    //               with the system prompt on the Anthropic Messages route
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>    // ctx.inputs  — connected input port values by name
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>    model := ctx.inputs[&quot;model_leger&quot;]
+</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>    if ctx.inputs[&quot;power_level&quot;] &gt; 0.75 {
+</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>        model = ctx.inputs[&quot;model_puissant&quot;]
+</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>    }
+</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>
+</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>    return {
+</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>        outputs: { model_name: model },   // values for output ports
+</span><span id="__span-19-13"><a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>        messages: ctx.request[&quot;messages&quot;] // optional: replace messages, needs a &quot;request&quot; output on the model&#39;s path
+</span><span id="__span-19-14"><a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>    }
+</span><span id="__span-19-15"><a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>}
 </span></code></pre></div>
 <p><strong>Config JSON:</strong></p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="p">{</span>

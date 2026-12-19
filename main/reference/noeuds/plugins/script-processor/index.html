@@ -2506,7 +2506,7 @@
 </blockquote>
 <p><strong>script-processor</strong> exécute un script <a href="https://github.com/d5/tengo">Tengo</a> avec des ports libres.</p>
 <h2 id="ports">Ports<a class="headerlink" href="#ports" title="Permanent link">&para;</a></h2>
-<p>Les ports d'entrée et de sortie se déclarent dans la configuration, un nom et un type chacun. Les entrées acceptent aussi <code>request</code> et <code>response</code>.</p>
+<p>Les ports d'entrée et de sortie se déclarent dans la configuration, un nom et un type chacun. Les entrées acceptent aussi <code>request</code> et <code>response</code>, les sorties <code>request</code>.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>Ce plugin ouvre son propre écran de configuration dans le panneau de droite.</p>
 <table>
@@ -2536,7 +2536,9 @@
 </tbody>
 </table>
 <h2 id="en-pratique">En pratique<a class="headerlink" href="#en-pratique" title="Permanent link">&para;</a></h2>
-<p>Le script reçoit <code>ctx.inputs</code>, <code>ctx.request</code> et <code>ctx.headers</code>, renvoie <code>{ outputs: {...} }</code> et peut réécrire les messages en renvoyant aussi <code>messages</code>. Il sert de recours pour tout ce que les nœuds déclaratifs ne couvrent pas. Un script qu'un <code>compare</code> et un <code>select</code> pourraient remplacer mérite d'être remplacé.</p>
+<p>Le script reçoit <code>ctx.inputs</code>, <code>ctx.request</code> et <code>ctx.headers</code>, renvoie <code>{ outputs: {...} }</code> et peut réécrire les messages en renvoyant aussi <code>messages</code>. Un script qui réécrit les messages doit déclarer une sortie de type <code>request</code>, reliée au nœud suivant sur le chemin du modèle. Xolo alimente lui-même cette sortie avec la requête reçue et les messages renvoyés. Le script n'a rien à mettre dans <code>outputs</code> pour elle. Sans cette liaison, la requête est refusée, sauf si le script renvoie les messages à l'identique.</p>
+<p><code>ctx.request["messages"]</code> contient les messages qui entrent dans le nœud. Sur la route Anthropic Messages, le prompt système du client en fait partie, en tête et avec le rôle <code>system</code>, comme sur la route chat completions. Un script qui ne le renvoie pas le retire de la requête.</p>
+<p>Ce nœud sert de recours pour tout ce que les nœuds déclaratifs ne couvrent pas. Un script qu'un <code>compare</code> et un <code>select</code> pourraient remplacer mérite d'être remplacé.</p>
 <p><code>ctx.headers</code> contient les en-têtes de la requête que l'instance autorise (<code>XOLO_PLUGINS_HEADER_ALLOWLIST</code>), sous leur nom canonique : <code>ctx.headers["X-Xolo-Project"]</code>. Un en-tête absent ou non autorisé vaut <code>undefined</code>. Sans liste d'autorisation, <code>ctx.headers</code> est vide.</p>
 
 
