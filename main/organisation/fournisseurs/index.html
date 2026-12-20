@@ -3611,7 +3611,32 @@ fournisseurs ; il mène à cette page. Les seuils se règlent par les variables
 <p>La réponse contient une réponse par question, sous le même identifiant, et l'usage en tokens (<code>input_tokens</code>, <code>output_tokens</code>). Xolo facture une décision comme une complétion : les tokens d'entrée au coût du prompt, ceux de sortie au coût de complétion, ou le coût que rapporte OpenRouter. Les quotas, l'abonnement, la limitation de débit et les nouvelles tentatives du fournisseur s'y appliquent aussi. L'<strong>extra_body</strong> et la limite de tokens d'un modèle ne visent que la complétion. Xolo les ignore sur un modèle de décision.</p>
 <p>Ni modèle virtuel ni middleware ne s'appliquent à une décision (voir <a href="#nature-du-modele">Nature du modèle</a>).</p>
 <h2 id="tester-la-connexion">Tester la connexion<a class="headerlink" href="#tester-la-connexion" title="Permanent link">&para;</a></h2>
-<p>Après avoir créé un fournisseur, utilisez le bouton <strong>Tester la connexion</strong> pour vérifier que Xolo peut communiquer avec lui.</p>
+<p>Après avoir créé un fournisseur, utilisez le bouton <strong>Tester la connexion</strong> pour vérifier que Xolo peut communiquer avec lui. Le test porte sur les réglages <strong>enregistrés</strong> : enregistrez vos modifications avant de le lancer.</p>
+<p>Xolo demande au fournisseur la liste de ses modèles, une requête gratuite, et attend 10 secondes au plus. Certains serveurs donnent cette liste sans contrôler la clé. Xolo la redemande donc avec une clé volontairement invalide, <code>xolo-invalid-key</code> : si elle est refusée comme clé (HTTP 401, ou le refus de clé de Gemini), c'est que la vôtre a bien été acceptée. Ce refus peut apparaître dans les journaux du fournisseur. Un HTTP 403 ne compte pas comme refus de clé : un pare-feu ou une limite de débit peut aussi le renvoyer. Pour OpenRouter, dont la liste est publique, Xolo interroge à la place l'endpoint <code>/key</code> avec votre clé et vérifie que la réponse décrit bien une clé. Les deux requêtes partagent les 10 secondes : un fournisseur lent peut laisser la clé non vérifiée.</p>
+<table>
+<thead>
+<tr>
+<th>Résultat</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Connexion réussie</strong></td>
+<td>Le fournisseur a listé ses modèles et accepté la clé API.</td>
+</tr>
+<tr>
+<td><strong>Connexion non entièrement vérifiée</strong></td>
+<td>Le serveur est joignable, mais il ne liste pas ses modèles (URL de base erronée, ou liste non prise en charge), il ne contrôle pas la clé, le contrôle de la clé n'a pas abouti, ou le type ne permet pas le test.</td>
+</tr>
+<tr>
+<td><strong>Échec de la connexion</strong></td>
+<td>Le fournisseur est injoignable, a refusé la clé ou l'accès, ou a répondu par une erreur.</td>
+</tr>
+</tbody>
+</table>
+<p>Un serveur sans clé, comme un Ollama local, ou qui authentifie par un en-tête configuré, donne toujours <strong>Connexion non entièrement vérifiée</strong>.</p>
+<p>Un fournisseur <code>typesafe</code> ne peut pas être testé : son API n'offre que des décisions, facturées. Appelez l'un de ses modèles pour vérifier sa configuration.</p>
 <h2 id="fournisseurs-en-abonnement-plan-et-repartition">Fournisseurs en abonnement : plan et répartition<a class="headerlink" href="#fournisseurs-en-abonnement-plan-et-repartition" title="Permanent link">&para;</a></h2>
 <p>Un fournisseur en mode <strong>Abonnement</strong> ne facture pas à l'usage. Il vend un volume
 global pour toute l'organisation, en tokens ou en valeur exprimée dans la devise
@@ -3961,7 +3986,7 @@ historique d'usage.</p>
 <p>Certaines passerelles exigent des en-têtes que les SDK n'envoient pas. La section <strong>En-têtes de requête</strong> du formulaire du fournisseur, à la création comme à la modification, les configure :</p>
 <ul>
 <li><strong>En-tête de session</strong> : nom de l'en-tête qui porte l'identifiant de la conversation. Xolo y place l'identifiant envoyé par le client : <code>X-Session-Id</code>, ou l'en-tête de Claude Code, de Codex ou d'OpenCode. À défaut, il calcule une empreinte de l'appelant (utilisateur, organisation, jeton) et du premier message de la conversation. Cette empreinte reste la même d'un tour à l'autre et change d'une conversation à l'autre. Quand le champ est vide, Xolo n'envoie aucun en-tête de session.</li>
-<li><strong>En-têtes fixes</strong> : ajoutés à chaque requête, ils remplacent ceux du client HTTP, <code>User-Agent</code> compris. Xolo ne les traite pas comme des secrets et ne chiffre que la clé API. Une valeur vide est refusée, comme les en-têtes d'authentification (<code>Authorization</code>, <code>X-Api-Key</code>, <code>X-Goog-Api-Key</code>, <code>Cookie</code>), de transport (<code>Host</code>, <code>Content-Type</code>, <code>Content-Length</code>…) et de transfert (<code>Forwarded</code>, <code>X-Forwarded-For</code>…).</li>
+<li><strong>En-têtes fixes</strong> : ajoutés à chaque requête, ils remplacent ceux du client HTTP, <code>User-Agent</code> compris. Xolo ne les traite pas comme des secrets et ne chiffre que la clé API. Il masque toutefois, dans les erreurs du fournisseur qu'il affiche ou journalise, la valeur d'un en-tête dont le nom évoque un identifiant (<code>key</code>, <code>token</code>, <code>auth</code>, <code>secret</code>…). Une valeur vide est refusée, comme les en-têtes d'authentification (<code>Authorization</code>, <code>X-Api-Key</code>, <code>X-Goog-Api-Key</code>, <code>Cookie</code>), de transport (<code>Host</code>, <code>Content-Type</code>, <code>Content-Length</code>…) et de transfert (<code>Forwarded</code>, <code>X-Forwarded-For</code>…).</li>
 </ul>
 <p>Ces en-têtes valent pour tous les modèles du fournisseur, quel que soit leur type d'API.</p>
 <h2 id="gestion-des-modeles">Gestion des modèles<a class="headerlink" href="#gestion-des-modeles" title="Permanent link">&para;</a></h2>
