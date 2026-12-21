@@ -2807,12 +2807,12 @@ otherwise, so always go through the <code>GetXxx()</code> accessors.</p>
 <tr>
 <td><code>HadError</code></td>
 <td><code>bool</code></td>
-<td>Whether the LLM call failed</td>
+<td>Whether the answer is not whole: the provider reported an error, the stream ended without its completion, or the caller left before the end. It does not mean that nothing was delivered: a plugin inspecting or rewriting the answer must do so whatever this flag says. Nor does it mean that the content was delivered: an answer held back for a caller who left reaches nobody, and the plugin is not told. A caller leaving once the answer is whole leaves it <code>false</code>.</td>
 </tr>
 <tr>
 <td><code>ResponseContent</code></td>
 <td><code>string</code></td>
-<td>Full LLM response text</td>
+<td>LLM response text: the full text, or what was produced of it when <code>HadError</code> is set</td>
 </tr>
 <tr>
 <td><code>ResponseToolCallsJson</code></td>
