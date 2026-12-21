@@ -1447,6 +1447,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Publier un modèle sur l&#x27;API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#nexposer-que-les-modeles-virtuels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        N'exposer que les modèles virtuels
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -3297,6 +3314,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Publier un modèle sur l&#x27;API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#nexposer-que-les-modeles-virtuels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        N'exposer que les modèles virtuels
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -4288,6 +4322,16 @@ historique d'usage.</p>
 </ul>
 <p>Un modèle virtuel personnel ne peut pas l'utiliser : il n'atteint que les modèles que son propriétaire peut appeler lui-même. La liste des modèles signale un modèle hors API par le badge <strong>Hors API</strong>.</p>
 <p>Contrairement à <strong>Activé</strong>, ce commutateur ne coupe pas le modèle des modèles virtuels qui l'utilisent. Il sert à n'exposer qu'un modèle virtuel construit au-dessus d'un modèle de fournisseur, avec son routage, ses middlewares et sa tarification.</p>
+<h4 id="nexposer-que-les-modeles-virtuels">N'exposer que les modèles virtuels<a class="headerlink" href="#nexposer-que-les-modeles-virtuels" title="Permanent link">&para;</a></h4>
+<p>Un administrateur de la plateforme peut imposer ce choix à toutes les organisations : dans la console de la plateforme, la page <strong>Paramètres</strong> (<code>/admin/settings</code>) propose l'option <strong>N'exposer que les modèles virtuels sur l'API</strong>, désactivée par défaut. Elle s'applique à toutes les organisations du locataire.</p>
+<p>Une fois l'option activée :</p>
+<ul>
+<li>aucun modèle de fournisseur n'est listé ni appelable par son nom, quel que soit son commutateur <strong>Publié sur l'API</strong> ;</li>
+<li>les modèles virtuels de l'organisation, et les modèles virtuels personnels, restent listés et appelables ;</li>
+<li>les modèles virtuels et les middlewares de l'organisation continuent d'utiliser les modèles de fournisseurs ;</li>
+<li>un modèle virtuel personnel, lui, ne peut plus en appeler aucun.</li>
+</ul>
+<p>La liste des modèles l'indique par un bandeau et le badge <strong>Hors API</strong>. Dans le formulaire d'un modèle, le commutateur <strong>Publié sur l'API</strong> apparaît désactivé, et l'enregistrement conserve le choix propre au modèle : il s'applique de nouveau dès que l'option est désactivée.</p>
 <h3 id="supprimer-un-modele">Supprimer un modèle<a class="headerlink" href="#supprimer-un-modele" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Ouvrez le modèle en modification
