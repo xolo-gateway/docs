@@ -1439,6 +1439,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#publier-un-modele-sur-lapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Publier un modèle sur l'API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#supprimer-un-modele" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3278,6 +3289,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#publier-un-modele-sur-lapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Publier un modèle sur l'API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#supprimer-un-modele" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4256,6 +4278,16 @@ historique d'usage.</p>
 <p>Cochez les modèles et les champs à appliquer, puis cliquez sur <strong>Appliquer les changements sélectionnés</strong>. Xolo relit l'état de l'organisation à ce moment-là et n'applique que ce qui diffère encore. Importer deux fois le même bundle ne change donc rien la seconde fois. Si l'import s'interrompt en cours de route, relancez-le : il reprend ce qui reste à appliquer.</p>
 <h3 id="activer-ou-desactiver-un-modele">Activer ou désactiver un modèle<a class="headerlink" href="#activer-ou-desactiver-un-modele" title="Permanent link">&para;</a></h3>
 <p>Lors de l'édition d'un modèle, utilisez le commutateur <strong>Activé</strong> pour rendre le modèle accessible ou indisponible sans le supprimer.</p>
+<h3 id="publier-un-modele-sur-lapi">Publier un modèle sur l'API<a class="headerlink" href="#publier-un-modele-sur-lapi" title="Permanent link">&para;</a></h3>
+<p>Le commutateur <strong>Publié sur l'API</strong> décide si le modèle est appelable directement. Il est activé par défaut, et les modèles existants restent publiés.</p>
+<p>Un modèle hors API :</p>
+<ul>
+<li>n'apparaît pas dans <code>GET /api/v1/models</code> ni dans le catalogue des modèles du profil ;</li>
+<li>répond <code>404</code> <code>model_not_found</code> quand on l'appelle par son nom, comme un modèle inconnu ;</li>
+<li>reste utilisable par les modèles virtuels et les middlewares de l'organisation.</li>
+</ul>
+<p>Un modèle virtuel personnel ne peut pas l'utiliser : il n'atteint que les modèles que son propriétaire peut appeler lui-même. La liste des modèles signale un modèle hors API par le badge <strong>Hors API</strong>.</p>
+<p>Contrairement à <strong>Activé</strong>, ce commutateur ne coupe pas le modèle des modèles virtuels qui l'utilisent. Il sert à n'exposer qu'un modèle virtuel construit au-dessus d'un modèle de fournisseur, avec son routage, ses middlewares et sa tarification.</p>
 <h3 id="supprimer-un-modele">Supprimer un modèle<a class="headerlink" href="#supprimer-un-modele" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Ouvrez le modèle en modification
