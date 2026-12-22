@@ -1797,9 +1797,9 @@
 <ol>
 <li>the token's organization, for a token bound to one;</li>
 <li>otherwise the <code>organization</code> parameter;</li>
-<li>otherwise the user's only organization.</li>
+<li>otherwise the one the gateway charges their requests to: their oldest still-active organization.</li>
 </ol>
-<p>Without the parameter, a user of several organizations gets <code>400</code>. An organization they are not an active member of, or one other than the token's, gives <code>404</code>. An application token gets <code>403</code>, since its budget is the application's. No permission is required: everyone reads only their own budget.</p>
+<p>A user who is a member of no organization gets <code>400</code>. If their organizations could not be read, the gateway charges none, and a call without the parameter also gets <code>400</code>: pass <code>organization</code> then. An organization they are not an active member of, or one other than the token's, gives <code>404</code>. An application token gets <code>403</code>, since its budget is the application's. No permission is required: everyone reads only their own budget.</p>
 <p>Like <code>GET /api/v1/models</code>, this route is not subject to the per-IP rate limit. Applications often call it from a single address for all their users.</p>
 <h2 id="related-permissions">Related permissions<a class="headerlink" href="#related-permissions" title="Permanent link">&para;</a></h2>
 <table>
