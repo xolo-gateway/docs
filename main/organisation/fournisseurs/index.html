@@ -4277,6 +4277,7 @@ historique d'usage.</p>
 <li>sont créés désactivés. Saisissez leurs coûts avant de les activer, car un modèle sans coût n'est ni valorisé ni limité par les quotas ;</li>
 <li>ont un coût à zéro, car la liste du fournisseur ne donne pas de prix ;</li>
 <li>reprennent la fenêtre de contexte et la sortie maximale quand le fournisseur les indique (Anthropic, OpenRouter) ;</li>
+<li>reprennent les capacités (outils, vision, raisonnement, audio) que le <a href="#importer-depuis-le-catalogue">catalogue ouvert de modèles</a> déclare pour eux, quand il est activé et connaît le modèle. La colonne <strong>Capacités</strong> montre celles qui seront appliquées ; un modèle inconnu du catalogue, ou un catalogue illisible, reste sans capacité ;</li>
 <li>utilisent le type d'API et l'URL du fournisseur. Un modèle servi par une autre API, comme Qwen chez OpenCode Go, se règle ensuite dans son formulaire (voir <a href="#acces-a-lapi">Accès à l'API</a>).</li>
 </ul>
 <p>Xolo relit la liste du fournisseur au moment de l'import. Un modèle qu'il ne liste plus, ou dont le nom proxy est déjà pris dans l'organisation (modèles désactivés et modèles virtuels compris), est laissé de côté, et la page indique pourquoi, comme pour un modèle que l'enregistrement n'a pas pu créer.</p>
