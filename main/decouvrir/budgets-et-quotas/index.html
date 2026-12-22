@@ -2709,9 +2709,9 @@
 <ol>
 <li>celle du jeton, pour un jeton rattaché à une organisation ;</li>
 <li>sinon le paramètre <code>organization</code> ;</li>
-<li>sinon l'unique organisation de l'utilisateur.</li>
+<li>sinon celle à laquelle la passerelle facture ses requêtes : la plus ancienne organisation encore active dont il est membre.</li>
 </ol>
-<p>Sans paramètre, un utilisateur de plusieurs organisations reçoit <code>400</code>. Une organisation dont il n'est pas membre actif, ou différente de celle du jeton, donne <code>404</code>. Un jeton d'application reçoit <code>403</code>, car son budget est celui de l'application. Aucune permission n'est requise, car chacun ne lit que son propre budget.</p>
+<p>Un utilisateur membre d'aucune organisation reçoit <code>400</code>. Si ses organisations n'ont pas pu être lues, la passerelle ne facture aucune organisation, et l'appel sans paramètre reçoit aussi <code>400</code> : il faut alors passer <code>organization</code>. Une organisation dont il n'est pas membre actif, ou différente de celle du jeton, donne <code>404</code>. Un jeton d'application reçoit <code>403</code>, car son budget est celui de l'application. Aucune permission n'est requise, car chacun ne lit que son propre budget.</p>
 <p>Comme <code>GET /api/v1/models</code>, cette route échappe à la limite de débit par adresse IP. Les applications l'appellent souvent depuis une seule adresse pour tous leurs utilisateurs.</p>
 <h2 id="permissions-associees">Permissions associées<a class="headerlink" href="#permissions-associees" title="Permanent link">&para;</a></h2>
 <table>
