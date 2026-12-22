@@ -1770,9 +1770,9 @@
 <ol>
 <li>la del token, para un token vinculado a una organización;</li>
 <li>si no, el parámetro <code>organization</code>;</li>
-<li>si no, la única organización del usuario.</li>
+<li>si no, aquella a la que la pasarela factura sus solicitudes: su organización activa más antigua.</li>
 </ol>
-<p>Sin parámetro, un usuario de varias organizaciones recibe <code>400</code>. Una organización de la que no es miembro activo, o distinta de la del token, da <code>404</code>. Un token de aplicación recibe <code>403</code>, ya que su presupuesto es el de la aplicación. No se requiere ningún permiso: cada uno solo consulta su propio presupuesto.</p>
+<p>Un usuario que no es miembro de ninguna organización recibe <code>400</code>. Si sus organizaciones no pudieron leerse, la pasarela no factura ninguna, y una llamada sin parámetro también recibe <code>400</code>: hay que pasar entonces <code>organization</code>. Una organización de la que no es miembro activo, o distinta de la del token, da <code>404</code>. Un token de aplicación recibe <code>403</code>, ya que su presupuesto es el de la aplicación. No se requiere ningún permiso: cada uno solo consulta su propio presupuesto.</p>
 <p>Al igual que <code>GET /api/v1/models</code>, esta ruta no está sujeta al límite de solicitudes por dirección IP. Las aplicaciones suelen llamarla desde una única dirección para todos sus usuarios.</p>
 <h2 id="permisos-asociados">Permisos asociados<a class="headerlink" href="#permisos-asociados" title="Permanent link">&para;</a></h2>
 <table>
