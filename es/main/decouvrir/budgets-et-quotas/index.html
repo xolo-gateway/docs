@@ -1414,6 +1414,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API HTTP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../developpement/plugins/" class="md-nav__link">
         
   
@@ -1744,7 +1771,19 @@
 <li>si no, ningún presupuesto (<code>"none"</code>).</li>
 </ul>
 <p>El campo <code>out_of_team</code> describe del mismo modo su presupuesto fuera de equipo, comparado solo con su gasto fuera de equipo: su presupuesto fuera de equipo si lo tiene (<code>"personal"</code>), si no su parte del remanente si la organización reserva las asignaciones de sus equipos y reparte su presupuesto (<code>"shared"</code>), si no ninguno (<code>"none"</code>).</p>
-<p>Los presupuestos de la organización, de los equipos y de los miembros de equipo tienen sus propios contadores y no se devuelven. Por lo tanto, pueden bloquear una solicitud antes que el presupuesto del usuario.</p>
+<p>El campo <code>teams</code> enumera los equipos de los que es miembro activo en la organización. Para un token vinculado a un equipo, solo aparece ese equipo. Cada entrada da dos presupuestos, comparados cada uno con su propio contador:</p>
+<ul>
+<li><code>team</code>: el presupuesto del equipo, comparado con el gasto de todo el equipo;</li>
+<li><code>member</code>: su presupuesto en el equipo, comparado solo con su gasto en el equipo. Es su presupuesto de miembro si lo tiene (<code>"member_source": "personal"</code>), si no su parte del presupuesto del equipo si este lo reparte equitativamente (<code>"shared"</code>), si no ninguno (<code>"none"</code>).</li>
+</ul>
+<p>El campo <code>subscriptions</code> da, para cada proveedor facturado por suscripción, su parte de cada restricción del plan. Son los valores que aplica la pasarela, los mismos que los indicadores del <a href="../../utilisation/tableau-de-bord/">panel</a>:</p>
+<ul>
+<li>para una ventana deslizante o fija (<code>"kind": "rolling_window"</code>): su duración (<code>window_seconds</code>), su consumo y su parte en tokens (<code>tokens</code>) y en valor (<code>value</code>, en millonésimas de la moneda del proveedor), lo que le queda, la regla que produjo su parte (<code>mode</code>), el número de usuarios activos y de miembros sobre el que se calcula (<code>allocation</code>), y cuándo se libera: <code>resets_at</code> para una ventana fija, <code>frees_up_from</code> para una deslizante;</li>
+<li>para un límite de concurrencia (<code>"kind": "concurrency"</code>): sus solicitudes en curso y su parte de las solicitudes simultáneas;</li>
+<li><code>exhausted</code> cuando el proveedor ha rechazado el plan por el momento.</li>
+</ul>
+<p>Cuando no se pudo contar a los usuarios activos, <code>allocation.degraded</code> vale <code>true</code>: la pasarela reparte entonces entre todos los miembros, lo que da la parte más estrecha, y es esa la que se devuelve. Estas cifras se reutilizan durante 15 segundos como máximo, ya que calcularlas lee el consumo de cada restricción. Si una de esas lecturas falla o dura más de 10 segundos, <code>subscriptions_complete</code> vale <code>false</code>: <code>subscriptions</code> solo contiene entonces lo que se pudo leer, a veces nada, lo que no significa que la organización no tenga suscripción.</p>
+<p>El presupuesto de la organización tiene su propio contador y no se devuelve: puede por tanto bloquear una solicitud antes que los del usuario.</p>
 <p>Cuando el presupuesto de la organización es inferior al del usuario, las solicitudes se detienen en la cifra de la organización: <code>remaining</code> es entonces solo un límite superior, y el rechazo puede indicarse en el nivel del usuario (<code>User daily budget exceeded</code>, por ejemplo), ya que su contador se compara con el menor de los dos.</p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;organization_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;00000000-0000-0000-0000-000000000102&quot;</span><span class="p">,</span>
@@ -1773,7 +1812,8 @@
 <li>si no, aquella a la que la pasarela factura sus solicitudes: su organización activa más antigua.</li>
 </ol>
 <p>Un usuario que no es miembro de ninguna organización recibe <code>400</code>. Si sus organizaciones no pudieron leerse, la pasarela no factura ninguna, y una llamada sin parámetro también recibe <code>400</code>: hay que pasar entonces <code>organization</code>. Una organización de la que no es miembro activo, o distinta de la del token, da <code>404</code>. Un token de aplicación recibe <code>403</code>, ya que su presupuesto es el de la aplicación. No se requiere ningún permiso: cada uno solo consulta su propio presupuesto.</p>
-<p>Al igual que <code>GET /api/v1/models</code>, esta ruta no está sujeta al límite de solicitudes por dirección IP. Las aplicaciones suelen llamarla desde una única dirección para todos sus usuarios.</p>
+<p><code>GET /api/v1/me/usage</code> devuelve la misma respuesta para cada una de sus organizaciones activas, en una matriz <code>organizations</code>. Un token vinculado a una organización solo ve esa, y nada si el usuario ya no es miembro. Un token de aplicación recibe <code>403</code>.</p>
+<p>Al igual que <code>GET /api/v1/models</code>, estas dos rutas no están sujetas al límite de solicitudes por dirección IP. Las aplicaciones suelen llamarlas desde una única dirección para todos sus usuarios. Su descripción completa está en la <a href="../../reference/api/">descripción OpenAPI de la API</a>.</p>
 <h2 id="permisos-asociados">Permisos asociados<a class="headerlink" href="#permisos-asociados" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
