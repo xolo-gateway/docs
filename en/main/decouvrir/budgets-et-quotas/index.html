@@ -1441,6 +1441,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HTTP API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../developpement/plugins/" class="md-nav__link">
         
   
@@ -1771,7 +1798,19 @@
 <li>otherwise no budget (<code>"none"</code>).</li>
 </ul>
 <p>The <code>out_of_team</code> field describes their out-of-team budget the same way, checked against their out-of-team spending only: their out-of-team budget when they have one (<code>"personal"</code>), otherwise their share of the remainder when the organization reserves its team envelopes and shares its budget (<code>"shared"</code>), otherwise none (<code>"none"</code>).</p>
-<p>Organization, team and team-member budgets have their own counters and are not returned. They may therefore block a request before the user's budget does.</p>
+<p>The <code>teams</code> field lists the teams the user is an active member of in the organization. For a token bound to a team, only that team appears. Each entry gives two budgets, each checked against its own counter:</p>
+<ul>
+<li><code>team</code>: the team's budget, checked against the whole team's spending;</li>
+<li><code>member</code>: the user's budget in the team, checked against their own spending in the team. It is their member budget when they have one (<code>"member_source": "personal"</code>), otherwise their share of the team budget when the team shares it equally (<code>"shared"</code>), otherwise none (<code>"none"</code>).</li>
+</ul>
+<p>The <code>subscriptions</code> field gives, for each provider billed by subscription, the user's share of each constraint of the plan. These are the values the gateway enforces, the same as the gauges of the <a href="../../utilisation/tableau-de-bord/">dashboard</a>:</p>
+<ul>
+<li>for a rolling or fixed window (<code>"kind": "rolling_window"</code>): its length (<code>window_seconds</code>), the user's consumption and share in tokens (<code>tokens</code>) and in value (<code>value</code>, in millionths of the provider's currency), what is left, the rule that produced the share (<code>mode</code>), the number of active users and members it is computed over (<code>allocation</code>), and when it frees up: <code>resets_at</code> for a fixed window, <code>frees_up_from</code> for a rolling one;</li>
+<li>for a concurrency limit (<code>"kind": "concurrency"</code>): the user's requests in flight and their share of simultaneous requests;</li>
+<li><code>exhausted</code> when the provider has refused the plan for the time being.</li>
+</ul>
+<p>When active users could not be counted, <code>allocation.degraded</code> is <code>true</code>: the gateway then shares among all members, which gives the narrowest share, and that is the one returned. These figures are reused for at most 15 seconds, since computing them reads the consumption of every constraint. When one of these reads fails or takes more than 10 seconds, <code>subscriptions_complete</code> is <code>false</code>: <code>subscriptions</code> then holds only what could be read, sometimes nothing, which does not mean that the organization has no subscription.</p>
+<p>The organization budget has its own counter and is not returned: it may therefore block a request before the user's budgets do.</p>
 <p>When the organization budget is lower than the user's, requests stop at the organization's figure: <code>remaining</code> is then only an upper bound, and the refusal can be reported at the user level (<code>User daily budget exceeded</code>, for instance), since the user's counter is checked against the lower of the two.</p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;organization_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;00000000-0000-0000-0000-000000000102&quot;</span><span class="p">,</span>
@@ -1800,7 +1839,8 @@
 <li>otherwise the one the gateway charges their requests to: their oldest still-active organization.</li>
 </ol>
 <p>A user who is a member of no organization gets <code>400</code>. If their organizations could not be read, the gateway charges none, and a call without the parameter also gets <code>400</code>: pass <code>organization</code> then. An organization they are not an active member of, or one other than the token's, gives <code>404</code>. An application token gets <code>403</code>, since its budget is the application's. No permission is required: everyone reads only their own budget.</p>
-<p>Like <code>GET /api/v1/models</code>, this route is not subject to the per-IP rate limit. Applications often call it from a single address for all their users.</p>
+<p><code>GET /api/v1/me/usage</code> returns the same response for each of the user's active organizations, in an <code>organizations</code> array. A token bound to an organization only sees that one, and nothing if the user is no longer a member of it. An application token receives <code>403</code>.</p>
+<p>Like <code>GET /api/v1/models</code>, these two routes are not subject to the per-IP rate limit. Applications often call them from a single address for all their users. Their full description is in the <a href="../../reference/api/">OpenAPI description of the API</a>.</p>
 <h2 id="related-permissions">Related permissions<a class="headerlink" href="#related-permissions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
