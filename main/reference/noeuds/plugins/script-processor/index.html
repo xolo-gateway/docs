@@ -2547,7 +2547,7 @@
 <tbody>
 <tr>
 <td><code>script</code></td>
-<td>Script Tengo, un module qui exporte <code>func(ctx)</code></td>
+<td>Script Tengo, un module qui exporte <code>func(ctx)</code> (65536 caractères au plus)</td>
 <td></td>
 </tr>
 <tr>
@@ -2560,8 +2560,14 @@
 <td>Ports de sortie</td>
 <td></td>
 </tr>
+<tr>
+<td><code>timeout_ms</code></td>
+<td>Durée maximale d'exécution du script, en millisecondes (plafonnée à 10000)</td>
+<td>500</td>
+</tr>
 </tbody>
 </table>
+<p>La limite couvre la compilation et l'exécution du script ; un script terminé juste à la limite peut échouer au lieu de réussir. La compilation n'est pas interruptible : elle est bornée par la taille du script (65536 caractères au plus). La préparation des entrées (<code>ctx.inputs</code>, <code>ctx.request</code>, <code>ctx.headers</code>) précède le minuteur et n'entre pas dans la limite.</p>
 <h2 id="en-pratique">En pratique<a class="headerlink" href="#en-pratique" title="Permanent link">&para;</a></h2>
 <p>Le script reçoit <code>ctx.inputs</code>, <code>ctx.request</code> et <code>ctx.headers</code>, renvoie <code>{ outputs: {...} }</code> et peut réécrire les messages en renvoyant aussi <code>messages</code>. Un script qui réécrit les messages doit déclarer une sortie de type <code>request</code>, reliée au nœud suivant sur le chemin du modèle. Xolo alimente lui-même cette sortie avec la requête reçue et les messages renvoyés. Le script n'a rien à mettre dans <code>outputs</code> pour elle. Sans cette liaison, la requête est refusée, sauf si le script renvoie les messages à l'identique.</p>
 <p><code>ctx.request["messages"]</code> contient les messages qui entrent dans le nœud. Sur la route Anthropic Messages, le prompt système du client en fait partie, en tête et avec le rôle <code>system</code>, comme sur la route chat completions. Un script qui ne le renvoie pas le retire de la requête.</p>
