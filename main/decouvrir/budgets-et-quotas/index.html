@@ -1707,6 +1707,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../reference/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API HTTP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
     
@@ -1716,10 +1743,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_5" >
         
           
-          <label class="md-nav__link" for="__nav_8_4" id="__nav_8_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_8_5" id="__nav_8_5_label" tabindex="0">
             
   
   
@@ -1736,8 +1763,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2683,7 +2710,19 @@
 <li>sinon aucun budget (<code>"none"</code>).</li>
 </ul>
 <p>Le champ <code>out_of_team</code> décrit de la même façon son budget hors équipe, comparé à ses seules dépenses hors équipe : son budget hors équipe s'il en a un (<code>"personal"</code>), sinon sa part du reliquat si l'organisation réserve les enveloppes de ses équipes et partage son budget (<code>"shared"</code>), sinon aucun (<code>"none"</code>).</p>
-<p>Les budgets de l'organisation, des équipes et des membres d'équipe ont leurs propres compteurs et ne sont pas renvoyés. Ils peuvent donc bloquer une requête avant le budget de l'utilisateur.</p>
+<p>Le champ <code>teams</code> liste les équipes dont il est membre actif dans l'organisation. Pour un jeton rattaché à une équipe, seule cette équipe apparaît. Chaque entrée donne deux budgets, comparés chacun à son propre compteur :</p>
+<ul>
+<li><code>team</code> : le budget de l'équipe, comparé aux dépenses de toute l'équipe ;</li>
+<li><code>member</code> : son budget dans l'équipe, comparé à ses seules dépenses dans l'équipe. C'est son budget de membre s'il en a un (<code>"member_source": "personal"</code>), sinon sa part du budget de l'équipe si celle-ci le partage équitablement (<code>"shared"</code>), sinon aucun (<code>"none"</code>).</li>
+</ul>
+<p>Le champ <code>subscriptions</code> donne, pour chaque fournisseur facturé par abonnement, sa part de chaque contrainte du forfait. Ce sont les valeurs qu'applique la passerelle, les mêmes que les jauges du <a href="../../utilisation/tableau-de-bord/">tableau de bord</a> :</p>
+<ul>
+<li>pour une fenêtre glissante ou fixe (<code>"kind": "rolling_window"</code>) : sa durée (<code>window_seconds</code>), sa consommation et sa part en tokens (<code>tokens</code>) et en valeur (<code>value</code>, en millionièmes de la devise du fournisseur), ce qu'il lui reste, la règle qui a produit sa part (<code>mode</code>), le nombre d'utilisateurs actifs et de membres sur lequel elle est calculée (<code>allocation</code>), et quand elle se libère : <code>resets_at</code> pour une fenêtre fixe, <code>frees_up_from</code> pour une fenêtre glissante ;</li>
+<li>pour une limite de concurrence (<code>"kind": "concurrency"</code>) : ses requêtes en cours et sa part des requêtes simultanées ;</li>
+<li><code>exhausted</code> quand le fournisseur a refusé le forfait pour le moment.</li>
+</ul>
+<p>Quand les utilisateurs actifs n'ont pas pu être comptés, <code>allocation.degraded</code> vaut <code>true</code> : la passerelle partage alors entre tous les membres, ce qui donne la part la plus étroite, et c'est celle-ci qui est renvoyée. Ces chiffres sont réutilisés pendant au plus 15 secondes, car les calculer lit la consommation de chaque contrainte. Si une de ces lectures échoue ou dure plus de 10 secondes, <code>subscriptions_complete</code> vaut <code>false</code> : <code>subscriptions</code> ne contient alors que ce qui a pu être lu, parfois rien, ce qui ne veut pas dire que l'organisation n'a pas d'abonnement.</p>
+<p>Le budget de l'organisation a son propre compteur et n'est pas renvoyé : il peut donc bloquer une requête avant ceux de l'utilisateur.</p>
 <p>Quand le budget de l'organisation est inférieur à celui de l'utilisateur, les requêtes s'arrêtent au montant de l'organisation. <code>remaining</code> n'est alors qu'une borne supérieure. Le refus peut être signalé au niveau de l'utilisateur (<code>User daily budget exceeded</code>, par exemple), car son compteur est comparé au plus petit des deux.</p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;organization_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;00000000-0000-0000-0000-000000000102&quot;</span><span class="p">,</span>
@@ -2712,7 +2751,8 @@
 <li>sinon celle à laquelle la passerelle facture ses requêtes : la plus ancienne organisation encore active dont il est membre.</li>
 </ol>
 <p>Un utilisateur membre d'aucune organisation reçoit <code>400</code>. Si ses organisations n'ont pas pu être lues, la passerelle ne facture aucune organisation, et l'appel sans paramètre reçoit aussi <code>400</code> : il faut alors passer <code>organization</code>. Une organisation dont il n'est pas membre actif, ou différente de celle du jeton, donne <code>404</code>. Un jeton d'application reçoit <code>403</code>, car son budget est celui de l'application. Aucune permission n'est requise, car chacun ne lit que son propre budget.</p>
-<p>Comme <code>GET /api/v1/models</code>, cette route échappe à la limite de débit par adresse IP. Les applications l'appellent souvent depuis une seule adresse pour tous leurs utilisateurs.</p>
+<p><code>GET /api/v1/me/usage</code> renvoie la même réponse pour chacune de ses organisations actives, dans un tableau <code>organizations</code>. Un jeton rattaché à une organisation n'y voit que celle-ci, et rien si l'utilisateur n'en est plus membre. Un jeton d'application reçoit <code>403</code>.</p>
+<p>Comme <code>GET /api/v1/models</code>, ces deux routes échappent à la limite de débit par adresse IP. Les applications les appellent souvent depuis une seule adresse pour tous leurs utilisateurs. Leur description complète est dans la <a href="../../reference/api/">description OpenAPI de l'API</a>.</p>
 <h2 id="permissions-associees">Permissions associées<a class="headerlink" href="#permissions-associees" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
