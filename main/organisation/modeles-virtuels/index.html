@@ -1099,6 +1099,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tester-un-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tester un pipeline
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#nuds-de-plugin-et-secrets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2566,6 +2577,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tester-un-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tester un pipeline
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#nuds-de-plugin-et-secrets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2761,6 +2783,14 @@ ses organisations.</p>
 <p>Dans cet exemple, <code>acme/assistant-espagnol</code> s'appuie sur le modèle <code>acme/gpt-4o-mini</code> et répond uniquement en espagnol, grâce au plugin <code>system-prompt</code> configuré.</p>
 <p>Le modèle virtuel est exposé aux utilisateurs sous la forme <code>nom-de-l'organisation/nom_du_modele</code>, soit <code>acme/assistant-espagnol</code> dans cet exemple.</p>
 <p>Pour l'utilisateur final, ce modèle fonctionne comme n'importe quel autre modèle. Il ne voit pas les traitements du pipeline.</p>
+<h2 id="tester-un-pipeline">Tester un pipeline<a class="headerlink" href="#tester-un-pipeline" title="Permanent link">&para;</a></h2>
+<p>Le bouton <code>Tester</code> de l'éditeur ouvre une conversation avec le modèle virtuel. Les réponses s'affichent au fil de l'eau, avec les tokens consommés, et peuvent être interrompues. Le menu <code>Modèle</code> permet de comparer avec les autres modèles de l'organisation que vous pouvez appeler.</p>
+<ul>
+<li>Le test passe par la version enregistrée : un avertissement signale les modifications qui ne le sont pas.</li>
+<li>Les messages sont des requêtes ordinaires, faites en votre nom : ils suivent les budgets, apparaissent dans l'usage et sont facturés.</li>
+<li>Pour un middleware, choisissez l'un des modèles auxquels il s'applique, les seuls proposés. Rattaché à des équipes, il ne s'exécute que si la requête est imputée à l'une d'elles.</li>
+<li>La conversation reste dans la page et disparaît avec elle.</li>
+</ul>
 <h2 id="nuds-de-plugin-et-secrets">Nœuds de plugin et secrets<a class="headerlink" href="#nuds-de-plugin-et-secrets" title="Permanent link">&para;</a></h2>
 <p>Les secrets d'un nœud de plugin, comme une clé d'API ou un jeton, sont enregistrés pour l'organisation, le plugin et l'identifiant du nœud. Les modèles virtuels et les middlewares d'une organisation ne peuvent donc pas contenir deux nœuds du même plugin portant le même identifiant : ils partageraient les mêmes secrets, et retirer le nœud de l'un les effacerait pour l'autre. Les modèles virtuels personnels d'un membre suivent la même règle entre eux.</p>
 <ul>
