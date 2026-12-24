@@ -2241,7 +2241,7 @@
 <li><code>top_provider.context_length</code> y <code>top_provider.max_completion_tokens</code>, la ventana de contexto y el máximo de tokens que el modelo puede escribir en una respuesta, para dimensionar <code>max_tokens</code>. Un modelo virtual publica las ventanas más pequeñas de sus candidatos, o su sobrecarga <code>MaxOutputTokens</code>. Una ventana desconocida se omite, y solo los modelos de completado tienen este objeto. <code>per_request_limits</code> sigue siendo el límite de tokens fijado por el operador;</li>
 <li><code>architecture.input_modalities</code>, que contiene <code>image</code> cuando el modelo lee imágenes;</li>
 <li><code>supported_parameters</code>, que contiene <code>tools</code> y <code>reasoning</code> según sus capacidades;</li>
-<li><code>pricing.prompt</code> y <code>pricing.completion</code>, en unidades monetarias por cada 1.000 tokens.</li>
+<li><code>pricing.prompt</code> y <code>pricing.completion</code>, en unidades monetarias por cada 1.000 tokens, y <code>pricing.input_cache_read</code>, el precio de los tokens de prompt que el proveedor sirve desde su caché (el precio del prompt cuando el modelo no fija ninguno). Una completion indica esos tokens en <code>usage.prompt_tokens_details.cached_tokens</code>, que <code>usage.prompt_tokens</code> incluye.</li>
 </ul>
 <p>Xolo añade un objeto <code>xolo</code>:</p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">&quot;xolo&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
