@@ -2268,7 +2268,7 @@
 <li><code>top_provider.context_length</code> and <code>top_provider.max_completion_tokens</code>, the context window and the most tokens the model can write in one answer, to size <code>max_tokens</code> with. A virtual model publishes the smallest windows of its candidates, or its <code>MaxOutputTokens</code> override. An unknown window is left out, and only completion models have the object. <code>per_request_limits</code> stays the token limit the operator set;</li>
 <li><code>architecture.input_modalities</code>, which contains <code>image</code> when the model reads images;</li>
 <li><code>supported_parameters</code>, which contains <code>tools</code> and <code>reasoning</code> according to its capabilities;</li>
-<li><code>pricing.prompt</code> and <code>pricing.completion</code>, in currency units per 1,000 tokens.</li>
+<li><code>pricing.prompt</code> and <code>pricing.completion</code>, in currency units per 1,000 tokens, and <code>pricing.input_cache_read</code>, the price of the prompt tokens the provider serves from its cache (the prompt price when the model sets none). A completion reports those tokens in <code>usage.prompt_tokens_details.cached_tokens</code>, which <code>usage.prompt_tokens</code> includes.</li>
 </ul>
 <p>Xolo adds a <code>xolo</code> object:</p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">&quot;xolo&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
