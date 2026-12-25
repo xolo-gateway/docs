@@ -1110,6 +1110,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#concevoir-un-pipeline-avec-lassistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Concevoir un pipeline avec l'assistant
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#nuds-de-plugin-et-secrets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2588,6 +2599,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#concevoir-un-pipeline-avec-lassistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Concevoir un pipeline avec l'assistant
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#nuds-de-plugin-et-secrets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2791,6 +2813,18 @@ ses organisations.</p>
 <li>Pour un middleware, choisissez l'un des modèles auxquels il s'applique, les seuls proposés. Rattaché à des équipes, il ne s'exécute que si la requête est imputée à l'une d'elles.</li>
 <li>La conversation reste dans la page et disparaît avec elle.</li>
 </ul>
+<h2 id="concevoir-un-pipeline-avec-lassistant">Concevoir un pipeline avec l'assistant<a class="headerlink" href="#concevoir-un-pipeline-avec-lassistant" title="Permanent link">&para;</a></h2>
+<p>Le bouton <code>Assistant</code> de l'éditeur ouvre une conversation où vous décrivez le pipeline voulu, ou ce qu'il faut changer dans celui-ci. L'assistant construit le graphe, le vérifie, corrige ses erreurs, puis l'affiche sur le canevas avec un résumé de ce qui change.</p>
+<ul>
+<li><strong>Rien n'est enregistré sans vous.</strong> Relisez le graphe, puis cliquez sur <code>Enregistrer</code>. <code>Annuler</code> rétablit celui d'avant, sans les modifications faites depuis.</li>
+<li><strong>Il peut écrire des scripts</strong> <code>script-processor</code> quand aucun autre nœud ne convient. Le code est affiché dans la proposition, avec les essais qu'il a passés. Lisez-le avant d'enregistrer : il s'exécutera sur chaque requête qui traverse le nœud.</li>
+<li><strong>Il travaille dans votre navigateur, en votre nom.</strong> Ses commandes s'exécutent dans un bac à sable sans accès au réseau. Il ne voit ni les secrets des nœuds, ni un modèle ou un plugin que l'éditeur ne vous montre pas. Le graphe, scripts compris, est envoyé au modèle choisi.</li>
+<li><strong>Ses requêtes sont facturées</strong> à l'organisation comme les vôtres. Une demande en fait plusieurs, trente au plus.</li>
+<li>Choisissez dans le panneau un modèle qui accepte les outils. Votre choix est gardé par le navigateur.</li>
+<li>Avant de proposer, il calcule quel modèle répond selon la valeur de chaque condition du graphe, ce qui révèle une condition inversée. Un script ou une décision de plugin ne sont connus qu'à l'exécution. Relisez donc le résultat, surtout avec un petit modèle.</li>
+<li>L'assistant n'exécute pas le pipeline lui-même : enregistrez-le, puis essayez-le avec <code>Tester</code>.</li>
+</ul>
+<p>Sa première ouverture télécharge environ 6 Mo. Le bouton n'apparaît pas sur un serveur construit sans ces fichiers.</p>
 <h2 id="nuds-de-plugin-et-secrets">Nœuds de plugin et secrets<a class="headerlink" href="#nuds-de-plugin-et-secrets" title="Permanent link">&para;</a></h2>
 <p>Les secrets d'un nœud de plugin, comme une clé d'API ou un jeton, sont enregistrés pour l'organisation, le plugin et l'identifiant du nœud. Les modèles virtuels et les middlewares d'une organisation ne peuvent donc pas contenir deux nœuds du même plugin portant le même identifiant : ils partageraient les mêmes secrets, et retirer le nœud de l'un les effacerait pour l'autre. Les modèles virtuels personnels d'un membre suivent la même règle entre eux.</p>
 <ul>
