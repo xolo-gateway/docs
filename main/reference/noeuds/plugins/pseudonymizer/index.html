@@ -1960,6 +1960,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cache-des-detections" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cache des détections
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#en-pratique" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2444,6 +2455,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cache-des-detections" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cache des détections
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#en-pratique" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2686,6 +2708,11 @@
 <td><code>allow</code></td>
 </tr>
 <tr>
+<td><code>detection_cache</code></td>
+<td>Garder en mémoire la position des données trouvées dans les textes déjà lus (voir plus bas)</td>
+<td><code>true</code></td>
+</tr>
+<tr>
 <td><code>cache_dir</code></td>
 <td>Répertoire de cache des modèles</td>
 <td></td>
@@ -2721,6 +2748,15 @@
 <p>Le moteur <code>indecis</code> masque largement. Dans « Explique la différence entre TCP et UDP », il masque <code>TCP</code> et <code>UDP</code>, et dans une demande de code, des mots du code. Il convient aux contenus riches en données personnelles (comptes rendus, courriers, dossiers, pièces jointes), pas à un assistant de code ou à des questions techniques. La prudence (<code>bias</code>) règle ce compromis. Plus elle est haute, moins il reste de données lisibles, et plus il y a de passages masqués inutilement. Sur les décisions de justice du jeu de test TAB, avec une prudence de 3, aucun identifiant direct n'est resté lisible en anglais ni en espagnol, 2 sur 366 en français, pour environ deux tiers de passages masqués à raison. La confiance minimale s'applique aussi aux passages détectés par le modèle. À 0,3, elle écarte la plupart des masques superflus d'une demande courte.</p>
 <p>Le modèle <code>indecis</code> (environ 310 Mo) est téléchargé depuis la release d'indecis-ner au premier appel, vérifié par son empreinte SHA-256, puis gardé dans <code>cache_dir</code> (par défaut, le dossier <code>indecis-ner</code> du répertoire de cache de l'utilisateur). Un miroir peut le servir (<code>model_url</code>), avec les mêmes empreintes, et <code>model_dir</code> désigne un modèle déjà présent sur la machine, utilisé tel quel. Le premier appel attend la fin du téléchargement ; s'il est interrompu, la requête passe sans pseudonymisation et l'événement <code>passthrough</code> le signale, comme pour un modèle <code>crf</code> absent. Le modèle lit au plus quatre textes à la fois, toutes requêtes confondues, car chaque lecture occupe déjà tous les cœurs. Un texte qui attend sa place plus de 30 secondes n'est pas pseudonymisé ; il part tel quel et l'événement <code>passthrough</code> donne l'erreur (« le modèle indecis est occupé »), comme pour tout échec d'anonymisation. Une requête abandonnée par son client arrête son attente et sa lecture.</p>
 <p><code>PER</code> et <code>PERSON</code> désignent le même type dans <code>skip_types</code> et <code>blocklist</code>. Une configuration écrite pour un moteur ignore et bloque les mêmes personnes avec l'autre.</p>
+<h2 id="cache-des-detections">Cache des détections<a class="headerlink" href="#cache-des-detections" title="Permanent link">&para;</a></h2>
+<p>Un client, un agent surtout, renvoie tout l'historique de la conversation à chaque requête. Pour ne pas le relire en entier à chaque fois, le plugin retient ce que le moteur a trouvé dans chaque texte et ne lit que les textes nouveaux. Les jetons, eux, sont attribués à chaque requête comme sans cache : la requête envoyée au modèle est la même.</p>
+<ul>
+<li>Le cache ne contient ni les textes ni les données trouvées, seulement leur type, leur position et leur score, sous une empreinte calculée avec une clé tirée au démarrage du plugin.</li>
+<li>Rien n'est partagé entre deux utilisateurs ni entre deux organisations.</li>
+<li>Il reste en mémoire, jamais sur disque. Il est limité à 32 Mio par réplica, tous utilisateurs confondus, et une entrée expire après une heure sans lecture.</li>
+<li>Un changement de configuration du nœud ou de modèle de détection fait relire les textes.</li>
+</ul>
+<p>La première requête d'une longue conversation, ou la première après un redémarrage ou sur un autre réplica, lit tout. Un texte modifié, même légèrement, est relu en entier. Décochez l'option pour que chaque requête relise tout.</p>
 <h2 id="en-pratique">En pratique<a class="headerlink" href="#en-pratique" title="Permanent link">&para;</a></h2>
 <p>Il agit dans les deux sens, sur la requête puis sur la réponse. Xolo doit donc attendre la fin de la réponse avant de la renvoyer quand le plugin a remplacé quelque chose, ou quand la conversation montre au modèle un de ses jetons, même rendu inerte. Un jeton est le pseudonyme que le plugin écrit à la place d'une valeur. Le plugin émet un événement quand il détecte une donnée sensible. Au retour, les jetons sont restitués dans le texte de la réponse et dans les arguments des appels d'outils qu'elle contient. Le modèle dérive ses nouveaux appels de l'historique pseudonymisé qu'il vient de lire, et un jeton laissé dans un <code>Read(path=…)</code> ferait exécuter l'appel sur un chemin qui n'existe pas.</p>
 <p>Il arrive que le modèle invente des jetons. Après avoir vu beaucoup de noms communs remplacés, il en écrit lui-même de nouveaux, avec le bon format et le bon nonce, mais qu'aucune correspondance ne permet de restituer. Ces jetons sont rendus inertes dans la réponse (<code>⟦LOCATION_15_95881f⟧</code> devient <code>[[LOCATION_15_95881f]]</code>), texte et arguments d'appels d'outils compris, et l'événement <code>placeholders.neutralized</code> le signale. Au tour suivant, un jeton du nœud trouvé dans la requête reçoit le même traitement avant la pseudonymisation. Le client ne voit jamais que du texte restitué, donc un tel jeton dans son historique est un reste de ce genre, ou une tentative d'en faire restituer un. Sans cette étape, l'anonymiseur refusait le contenu qui le portait, et ce contenu partait en clair pour le reste de la conversation.</p>
