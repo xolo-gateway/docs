@@ -3679,7 +3679,8 @@ fournisseurs ; il mène à cette page. Les seuils se règlent par les variables
 </tbody>
 </table>
 <p>Un fournisseur Anthropic déclaré avec le type <code>openai</code> sur l'endpoint compatible OpenAI continue de fonctionner, mais cette configuration ne transmet pas <code>cache_control</code>. Les préfixes de prompt ne sont alors jamais mis en cache, et ils sont facturés au tarif plein à chaque appel. Xolo ne fait aucune migration automatique. Modifiez le type du fournisseur à la main.</p>
-<p>Renseignez le <strong>coût du prompt en cache</strong> sur les modèles concernés (chez Anthropic, environ 10 % du tarif d'entrée). Laissé vide, ce champ vaut le tarif plein, et le coût affiché surestime la facture dès que le cache est actif. Les écritures de cache, qu'Anthropic facture plus cher que le tarif d'entrée, sont comptées au tarif plein.</p>
+<p>Renseignez le <strong>coût du prompt en cache</strong> sur les modèles concernés (chez Anthropic, environ 10 % du tarif d'entrée). Laissé vide, ce champ vaut le tarif plein, et le coût affiché surestime la facture dès que le cache est actif.</p>
+<p>Renseignez aussi le <strong>coût d'écriture en cache</strong>. Anthropic facture les tokens écrits en cache 1,25 fois le tarif d'entrée pour un cache de 5 minutes, et 2 fois pour un cache d'une heure. Xolo applique un seul tarif par modèle : choisissez celui de la durée que vos clients utilisent le plus. Laissé vide, ce champ vaut le tarif d'entrée, et le coût affiché sous-estime la facture. Les modèles importés du catalogue ou suivis par lui reçoivent le prix publié. Le coût des requêtes déjà enregistrées ne change pas.</p>
 <p>Le type <code>anthropic</code> envoie <code>max_tokens</code> à chaque requête, parce que l'API l'exige. Il reprend la valeur du client ou, à défaut, la <strong>fenêtre de sortie</strong> du modèle déclarée dans Xolo, plafonnée à 16 384 tokens. Ce plafond existe parce que, sur cette API, <code>max_tokens</code> dimensionne aussi le budget de réflexion (une fraction de <code>max_tokens</code> quand le client demande un niveau d'effort) et compte dans la fenêtre de contexte avec l'entrée. Un client qui veut davantage fixe lui-même <code>max_tokens</code>. Un client dont le prompt approche la fenêtre de contexte doit le faire aussi, car l'entrée et <code>max_tokens</code> doivent tenir ensemble dans cette fenêtre. Quand la fenêtre de sortie n'est pas renseignée, le type <code>anthropic</code> utilise 4 096 tokens.</p>
 <p>Vérifiez aussi l'<strong>extra_body</strong> des modèles migrés. Ses entrées deviennent des champs de premier niveau de la requête, et l'API Messages n'accepte que ses propres champs. Une clé propre au format OpenAI, comme <code>reasoning_effort</code>, fait échouer toutes les requêtes du modèle.</p>
 <h3 id="relais-des-requetes-messages-en-streaming">Relais des requêtes Messages en streaming<a class="headerlink" href="#relais-des-requetes-messages-en-streaming" title="Permanent link">&para;</a></h3>
@@ -4222,6 +4223,10 @@ historique d'usage.</p>
 <tr>
 <td><strong>Coût prompt cache/1M</strong></td>
 <td>Prix pour les tokens servis depuis le cache</td>
+</tr>
+<tr>
+<td><strong>Coût d'écriture en cache/1M</strong></td>
+<td>Prix pour les tokens écrits dans le cache ; vide, le prix d'entrée</td>
 </tr>
 <tr>
 <td><strong>Coût complétion/1M</strong></td>
