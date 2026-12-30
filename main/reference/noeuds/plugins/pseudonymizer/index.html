@@ -1971,6 +1971,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cache-des-verifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cache des vérifications
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#en-pratique" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2466,6 +2477,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cache-des-verifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cache des vérifications
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#en-pratique" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2713,6 +2735,11 @@
 <td><code>true</code></td>
 </tr>
 <tr>
+<td><code>verification_cache</code></td>
+<td>Garder en mémoire le résultat de la vérification des fuites des textes déjà vérifiés (voir plus bas)</td>
+<td><code>true</code></td>
+</tr>
+<tr>
 <td><code>cache_dir</code></td>
 <td>Répertoire de cache des modèles</td>
 <td></td>
@@ -2757,6 +2784,15 @@
 <li>Un changement de configuration du nœud ou de modèle de détection fait relire les textes.</li>
 </ul>
 <p>La première requête d'une longue conversation, ou la première après un redémarrage ou sur un autre réplica, lit tout. Un texte modifié, même légèrement, est relu en entier. Décochez l'option pour que chaque requête relise tout.</p>
+<h2 id="cache-des-verifications">Cache des vérifications<a class="headerlink" href="#cache-des-verifications" title="Permanent link">&para;</a></h2>
+<p>La vérification des fuites relit la sortie pseudonymisée et tout le matériau qui l'a produite (le texte d'origine, les jetons et les entités trouvées). Sur un historique rejoué à chaque tour, elle représentait encore jusqu'à la moitié du temps passé par le plugin après le cache des détections. Le plugin retient donc le résultat de cette vérification, une heure, dans une borne de 32 Mio par réplica.</p>
+<ul>
+<li>Rien du texte n'est conservé, seulement les fuites trouvées (leur nature, leur type et leur position) sous une empreinte du matériau vérifié, calculée avec une clé tirée au démarrage du processus.</li>
+<li>Une entrée ne rend que le résultat qu'une vérification complète du même matériau produirait : un texte, des jetons ou des entités qui changent, même légèrement, la font recalculer. Le cache n'est pas vidé à un changement de configuration ou de modèle : l'entrée est simplement réutilisée quand le matériau vérifié n'a pas changé.</li>
+<li>Rien n'est partagé entre deux utilisateurs ni entre deux organisations.</li>
+<li>Avec la stratégie <code>redact</code>, la longueur de chaque bloc caviardé est tirée au hasard : la sortie d'un texte qui contient des données personnelles change à chaque requête, et ce texte est presque toujours vérifié à nouveau. Le cache ne sert alors qu'aux textes sans données personnelles.</li>
+</ul>
+<p>Décochez l'option pour que chaque requête vérifie à nouveau.</p>
 <h2 id="en-pratique">En pratique<a class="headerlink" href="#en-pratique" title="Permanent link">&para;</a></h2>
 <p>Il agit dans les deux sens, sur la requête puis sur la réponse. Xolo doit donc attendre la fin de la réponse avant de la renvoyer quand le plugin a remplacé quelque chose, ou quand la conversation montre au modèle un de ses jetons, même rendu inerte. Un jeton est le pseudonyme que le plugin écrit à la place d'une valeur. Le plugin émet un événement quand il détecte une donnée sensible. Au retour, les jetons sont restitués dans le texte de la réponse et dans les arguments des appels d'outils qu'elle contient. Le modèle dérive ses nouveaux appels de l'historique pseudonymisé qu'il vient de lire, et un jeton laissé dans un <code>Read(path=…)</code> ferait exécuter l'appel sur un chemin qui n'existe pas.</p>
 <p>Il arrive que le modèle invente des jetons. Après avoir vu beaucoup de noms communs remplacés, il en écrit lui-même de nouveaux, avec le bon format et le bon nonce, mais qu'aucune correspondance ne permet de restituer. Ces jetons sont rendus inertes dans la réponse (<code>⟦LOCATION_15_95881f⟧</code> devient <code>[[LOCATION_15_95881f]]</code>), texte et arguments d'appels d'outils compris, et l'événement <code>placeholders.neutralized</code> le signale. Au tour suivant, un jeton du nœud trouvé dans la requête reçoit le même traitement avant la pseudonymisation. Le client ne voit jamais que du texte restitué, donc un tel jeton dans son historique est un reste de ce genre, ou une tentative d'en faire restituer un. Sans cette étape, l'anonymiseur refusait le contenu qui le portait, et ce contenu partait en clair pour le reste de la conversation.</p>
