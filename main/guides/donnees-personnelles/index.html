@@ -2755,6 +2755,7 @@
 </ul>
 <p>Commencez par <strong>Signaler</strong>. Les événements des premières semaines montrent quels types échappent au moteur sur vos données réelles. Passez à <strong>Bloquer</strong> quand ils deviennent rares, ou d'emblée si une fuite est inacceptable pour ce modèle virtuel.</p>
 <p><a class="glightbox" data-title="Conduite en cas de fuite" data-type="image" href=".././screenshots/donnees-personnelles/fuite.png"><img alt="Conduite en cas de fuite" src=".././screenshots/donnees-personnelles/fuite.png" /></a></p>
+<p>Reste le cas où la pseudonymisation n'a pas eu lieu : modèle pas encore téléchargé, moteur saturé, échec sur un contenu. Sous <strong>Si la pseudonymisation est impossible</strong>, gardez <strong>Bloquer</strong>, choisi d'office sur un nouveau nœud. La requête est alors refusée au lieu de partir en clair. Sur un nœud créé avant ce réglage, vérifiez-le : il laisse passer la requête, sauf s'il bloque déjà en cas de fuite.</p>
 <h2 id="etape-6-les-pieces-jointes">Étape 6 : les pièces jointes<a class="headerlink" href="#etape-6-les-pieces-jointes" title="Permanent link">&para;</a></h2>
 <p>Une donnée personnelle ne se trouve pas toujours dans le texte du message : un contrat, un relevé ou une capture d'écran en contiennent autant. Sans règle pour les pièces jointes, le message serait protégé et le document joint partirait en clair.</p>
 <p>Sous <strong>Pièces jointes</strong>, <strong>Traiter les pièces jointes documentaires</strong> extrait le texte des documents joints (PDF, DOCX, ODT, CSV, texte), le pseudonymise et le transmet à la place du fichier. Reste le cas des fichiers dont le contenu ne peut pas être pseudonymisé : une image, un PDF scanné, un format inconnu. Le réglage <strong>Pièces jointes non traitables</strong> décide de ce qu'il en advient :</p>
@@ -2776,7 +2777,7 @@
 <p>La page <strong>Événements</strong> de l'organisation le confirme. Chaque requête où quelque chose a été remplacé produit un événement <code>plugin.pseudonymizer.sensitive-data.detected</code> dont l'attribut <code>types</code> compte ce qui a été remplacé, par exemple <code>LOC:1,PER:1</code>. Une demande sans donnée personnelle part telle quelle, sans événement.</p>
 <p><a class="glightbox" data-title="L'événement sensitive-data.detected dans la page Événements" data-type="image" href=".././screenshots/donnees-personnelles/evenements.png"><img alt="L'événement sensitive-data.detected dans la page Événements" src=".././screenshots/donnees-personnelles/evenements.png" /></a></p>
 <p>La restitution suppose que le modèle recopie les jetons tels quels, crochets compris. Faites cet essai avec le modèle que vous comptez utiliser, pas avec un autre : un petit modèle local les déforme. Essayé avec <code>qwen2.5:3b</code> sur Ollama, il a écrit <code>[Prénom_PERSON_267830_3dbaa6]</code> ou <code>LOCATION_263704_3dbaa6</code> sans crochets, et même en caractères pleine chasse ; aucun de ces jetons n'a pu être restitué, et la réponse ne nommait ni Jean Dupont ni Lyon. Aucun événement ne signale ce cas : seule la lecture des réponses le révèle.</p>
-<p>Deux alertes <a href="../../reference/eventql/">EventQL</a> méritent d'être posées dès la mise en service :</p>
+<p>Trois alertes <a href="../../reference/eventql/">EventQL</a> méritent d'être posées dès la mise en service :</p>
 <table>
 <thead>
 <tr>
@@ -2790,12 +2791,16 @@
 <td>Une donnée a échappé au remplacement</td>
 </tr>
 <tr>
+<td><code>{type="plugin.pseudonymizer.request.blocked"}</code></td>
+<td>Des requêtes sont refusées parce que la pseudonymisation ne fonctionne plus</td>
+</tr>
+<tr>
 <td><code>{type="plugin.pseudonymizer.passthrough"}</code></td>
 <td>Une requête est partie <strong>sans</strong> pseudonymisation : modèle de reconnaissance indisponible, configuration invalide, échec d'anonymisation</td>
 </tr>
 </tbody>
 </table>
-<p>La seconde est la plus importante : un serveur qui n'a pas pu télécharger son modèle laisse passer les requêtes en clair, et cet événement en est le seul signal.</p>
+<p>La dernière ne concerne que les nœuds réglés sur <strong>Laisser passer</strong> : un serveur qui n'a pas pu télécharger son modèle y transmet les requêtes en clair, et cet événement en est le seul signal.</p>
 <h2 id="ce-quil-faut-savoir">Ce qu'il faut savoir<a class="headerlink" href="#ce-quil-faut-savoir" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Le modèle doit savoir recopier les jetons.</strong> Voir l'étape 7 : un modèle qui les reformule rend une réponse où les personnes ne sont plus nommées.</li>
