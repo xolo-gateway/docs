@@ -1720,6 +1720,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#date_range" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        date_range
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#trace" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2618,6 +2629,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#date_range" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        date_range
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#trace" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2776,6 +2798,36 @@
 <p>Configuration : le fuseau horaire IANA, <code>Europe/Paris</code> par exemple. UTC par défaut.</p>
 <p><code>requested_model</code> n'est renseigné que dans un middleware, où il désigne le modèle demandé par l'appelant, tel qu'il l'a écrit, équipe comprise. <code>team_id</code> et <code>team_slug</code> désignent l'équipe débitée par la requête. Ils sont vides quand seule l'organisation est débitée. Un pipeline peut ainsi choisir une branche selon l'équipe.</p>
 <p><a class="glightbox" data-title="Ports du nœud context" data-type="image" href=".././screenshots/inspector-ctx.png"><img alt="Ports du nœud context" src=".././screenshots/inspector-ctx.png" /></a></p>
+<h2 id="date_range">date_range<a class="headerlink" href="#date_range" title="Permanent link">&para;</a></h2>
+<p>Émet vrai pendant une ou plusieurs périodes du calendrier. Aucune entrée. Une sortie : <code>active</code> (boolean), vraie si le jour courant tombe dans l'une des périodes.</p>
+<p>Configuration : la liste des périodes et le fuseau horaire IANA, UTC par défaut.</p>
+<table>
+<thead>
+<tr>
+<th>Réglage d'une période</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Début</strong> et <strong>Fin</strong></td>
+<td>Premier et dernier jour, tous deux compris. Une borne vide laisse la période ouverte de ce côté</td>
+</tr>
+<tr>
+<td><strong>Annuel</strong></td>
+<td>Répète la période chaque année, sans tenir compte de l'année des dates. Il faut alors un début et une fin, à moins d'un an d'écart. Une période réduite au 29 février n'est active que les années bissextiles</td>
+</tr>
+</tbody>
+</table>
+<p>Les périodes sont en jours entiers. Le jour change à minuit dans le fuseau du nœud : sans fuseau, une période qui finit le 31 janvier finit à 1 h du matin le 1er février à Paris. Pour changer à une heure précise, combinez le nœud avec <code>context.hour</code>.</p>
+<p>Branchez <code>active</code> sur un <code>select</code> pour changer de modèle, ou sur un <code>block</code> pour refuser les requêtes. Par exemple :</p>
+<ul>
+<li>jusqu'à la fin d'un contrat : une fin au dernier jour du contrat, sans début ;</li>
+<li>à partir du retrait d'un modèle : un début au jour du retrait, sans fin ;</li>
+<li>pendant une fermeture annuelle : du 24 décembre 2026 au 2 janvier 2027, <strong>Annuel</strong> coché ;</li>
+<li>les jours fériés : une période d'un jour par date, début et fin identiques. <strong>Annuel</strong> convient à ceux qui tombent à date fixe ; Pâques, l'Ascension et la Pentecôte changent chaque année et se saisissent une par une.</li>
+</ul>
+<p>Une période sans aucune borne, une date invalide ou une fin avant le début font échouer la requête avec une erreur 500. L'éditeur le signale sous le canevas avant l'enregistrement.</p>
 <h2 id="trace">trace<a class="headerlink" href="#trace" title="Permanent link">&para;</a></h2>
 <p>Enregistre les valeurs connectées dans un événement Xolo de type <code>pipeline.trace</code>. Les ports d'entrée se déclarent dans la configuration, un nom et un type chacun, autant qu'on veut, comme pour <code>script-processor</code>. Aucune sortie. Configuration : une sévérité et la liste des ports, plus le libellé commun à tous les nœuds.</p>
 <p>Ports : <code>condition</code> (boolean, facultatif), puis les ports déclarés. Sans liaison sur <code>condition</code>, l'événement s'enregistre à chaque requête. Avec une liaison, il ne s'enregistre que lorsque la valeur est vraie ; un nombre compte comme vrai s'il n'est pas nul. Une condition sans valeur, ou d'un autre type, laisse l'événement s'enregistrer, avec un avertissement dans le journal pour le second cas. Une trace sert à observer, et une observation perdue à cause d'une erreur de câblage passerait inaperçue. La condition n'est pas enregistrée en attribut. Xolo refuse d'enregistrer un graphe dont une trace déclare un port nommé <code>condition</code>. Un graphe enregistré avant l'apparition de cette entrée et qui déclare un tel port garde l'ancien comportement : le port est enregistré comme une valeur, l'événement s'enregistre toujours, et le journal du serveur demande de le renommer.</p>

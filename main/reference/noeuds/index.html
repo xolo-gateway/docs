@@ -2710,7 +2710,7 @@
 <p>Une entrée <code>request</code> ne reçoit qu'une seule liaison. Un nœud relié à la fois à <code>generator.request</code> et à <code>pseudonymizer.request</code> sur la même entrée lirait la requête de la liaison tracée en dernier : Xolo refuse la requête avec une erreur 500 qui nomme le nœud et son entrée. Gardez la liaison qui amène la requête voulue, en général celle du <code>pseudonymizer</code>.</p>
 <p>Un nœud qui réécrit les messages doit se trouver sur le chemin <code>request</code> qui mène au modèle. Sinon, le modèle recevrait le texte sans ses modifications, et en clair dans le cas du <code>pseudonymizer</code>. Xolo refuse alors la requête avec une erreur 500 qui nomme le nœud à relier.</p>
 <p>Un nœud qui renvoie les messages tels qu'il les a reçus ne réécrit rien : la requête passe. Un <code>pseudonymizer</code> mal relié laisse donc passer une requête sans donnée à masquer, et fait refuser la première qui en contient. Xolo le signale à chaque requête par un avertissement dans les journaux du serveur.</p>
-<p>Un nœud sans port d'entrée s'exécute au début. C'est le cas de <code>value</code>, <code>model_ref</code>, <code>sample</code> et <code>context</code>.</p>
+<p>Un nœud sans port d'entrée s'exécute au début. C'est le cas de <code>value</code>, <code>model_ref</code>, <code>sample</code>, <code>context</code> et <code>date_range</code>.</p>
 <p>Chaque nœud intégré accepte un libellé libre, dans le panneau de droite. Quand il est renseigné, la carte l'affiche à la place de son résumé calculé. « modèle selon complexité » sur un <code>select</code> ou « soirée ? » sur un <code>compare</code> disent ce que le nœud décide, là où « &gt; 0,6 » dit seulement comment il est réglé. Sur un <code>trace</code>, le libellé devient aussi le message de l'événement.</p>
 <h2 id="nuds-integres">Nœuds intégrés<a class="headerlink" href="#nuds-integres" title="Permanent link">&para;</a></h2>
 <p>Ils font partie du serveur. Ils n'exigent aucun binaire de plugin et se comportent de la même façon sur toutes les installations. Chacun est décrit dans <a href="./noeuds-integres/">Nœuds intégrés</a>.</p>
@@ -2761,6 +2761,10 @@
 <tr>
 <td><a href="./noeuds-integres/#context"><code>context</code></a></td>
 <td>Expose l'heure, le jour et d'autres faits sur la requête</td>
+</tr>
+<tr>
+<td><a href="./noeuds-integres/#date_range"><code>date_range</code></a></td>
+<td>Émet vrai pendant des périodes du calendrier</td>
 </tr>
 <tr>
 <td><a href="./noeuds-integres/#trace"><code>trace</code></a></td>
@@ -2888,6 +2892,7 @@
 <p>Routage par capacité. <code>request-inspector.has_vision</code> va dans <code>select</code>, avec un <code>model_ref</code> vision en <code>when_true</code> et le modèle habituel en <code>when_false</code>. La sortie alimente <code>model.model_name</code>.</p>
 <p>Routage horaire avec repli. <code>context.hour</code> entre dans <code>compare</code> avec le seuil 19 et l'opérateur <code>gte</code>, <code>select</code> bascule sur le modèle léger le soir, et <code>model_fallback</code> garde un second fournisseur en réserve.</p>
 <p><a class="glightbox" data-title="Routage horaire et repli" data-type="image" href="./screenshots/fallback-context.png"><img alt="Routage horaire et repli" src="./screenshots/fallback-context.png" /></a></p>
+<p>Changement de modèle à une date. Un <code>date_range</code> qui finit le dernier jour du contrat entre dans <code>select</code>, avec en <code>when_true</code> le modèle actuel et en <code>when_false</code> son remplaçant. La bascule se fait seule le lendemain, sans intervention.</p>
 <p>Déploiement canari. Le nouveau modèle ne sert d'abord qu'une petite part des requêtes. Il faut un <code>sample</code> à 10 % par utilisateur, un <code>select</code> entre le nouveau modèle et l'ancien, un <code>trace</code> qui enregistre <code>selected</code> et le nom retenu, et une <code>note</code> qui dit quand augmenter le pourcentage. Après une semaine d'événements, on augmente le pourcentage ou on retire le nœud.</p>
 <p><a class="glightbox" data-title="Déploiement progressif avec sample, select et trace" data-type="image" href="./screenshots/canary-sample-trace.png"><img alt="Déploiement progressif avec sample, select et trace" src="./screenshots/canary-sample-trace.png" /></a></p>
 
